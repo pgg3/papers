@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Research Monographs &amp; Project Pages — Ping Guo</title>
+  <link rel="canonical" href="https://papers.guo-ping.com/">
+  <meta name="description" content="Interactive research project pages and mathematical monographs by Ping Guo on constant-memory foundation models, rate-adaptive representations, and nonconvex Pareto optimization.">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("pg-web-theme");
+        if (t === "night" || t === "day") document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="./kit/paper.css">
+</head>
+<body>
+  <header class="p-masthead">
+    <div class="p-wrap p-masthead-inner">
+      <a class="p-brand" href="https://guo-ping.com/">
+        <span class="m-seal">PG</span>
+        <span>Ping Guo</span>
+        <span class="p-brand-sub">/ Monographs</span>
+      </a>
+      <div class="p-controls">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-set-lang="en" class="active">EN</button>
+          <button type="button" data-set-lang="zh">中文</button>
+        </div>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle theme">☾</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="p-hero">
+      <div class="p-wrap m-reveal">
+        <p class="p-kicker">
+          <span data-lang="en">Interactive Project Pages &middot; Research Monographs</span>
+          <span data-lang="zh">交互式论文专页 &middot; 研究特刊总览</span>
+        </p>
+        <h1 class="p-title">
+          <span data-lang="en">Constant-Memory Foundation Models &amp; Mathematical Optimization</span>
+          <span data-lang="zh">恒定内存基础模型与数学最优化代表作书架</span>
+        </h1>
+        <p class="p-subtitle">
+          <span data-lang="en">Companion interactive explainers, empirical benchmarks, and reproducible artifacts for selected publications. For the complete publication list and biography, visit <a href="https://guo-ping.com/publications.html">guo-ping.com</a>.</span>
+          <span data-lang="zh">收录代表性工作的交互式机理演示、可切换实验看板与开源复现入口。完整论文列表与个人简介见主站 <a href="https://guo-ping.com/publications.html">guo-ping.com</a>。</span>
+        </p>
+        <div class="p-actions">
+          <a class="p-btn primary" href="https://guo-ping.com/">
+            <span data-lang="en">&larr; Academic Homepage</span>
+            <span data-lang="zh">&larr; 返回学术主页</span>
+          </a>
+          <a class="p-btn" href="https://guo-ping.com/publications.html">
+            <span data-lang="en">All Publications</span>
+            <span data-lang="zh">全部论文列表</span>
+          </a>
+          <a class="p-btn" href="https://github.com/pgg3" target="_blank" rel="noopener">GitHub &nearr;</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="p-sec">
+      <div class="p-wrap">
+        <div class="p-sec-head">
+          <p class="p-kicker">&sect;01 &middot; PUBLISHED HIGHLIGHTS</p>
+          <h2>
+            <span data-lang="en">Selected Works</span>
+            <span data-lang="zh">已公开代表工作</span>
+          </h2>
+        </div>
+
+        <div class="p-shelf-grid" id="shelf-cards">
+          <article class="p-card lift crosshair">
+            <div class="p-toolbar" style="margin-bottom:8px">
+              <span class="m-seal">CVPR'2026</span>
+              <span class="m-seal teal">Few-for-Many</span>
+            </div>
+            <h3 class="p-chart-title" style="margin-bottom:6px">Few-for-Many Personalized Federated Learning</h3>
+            <p style="font-size:.88rem;margin-bottom:12px">
+              <span data-lang="en">Serving diverse client preferences on shared communication bottlenecks without multiplying personalized model copies.</span>
+              <span data-lang="zh">在受限通信瓶颈下以极少共享基底同时服务连续异构客户端偏好，免除个性化模型副本膨胀。</span>
+            </p>
+            <div class="p-actions" style="margin-bottom:0">
+              <a class="p-btn" href="https://arxiv.org/abs/2603.11992" target="_blank" rel="noopener">arXiv &nearr;</a>
+              <a class="p-btn" href="https://github.com/pgg3/FedFew" target="_blank" rel="noopener">Code &nearr;</a>
+            </div>
+          </article>
+
+          <article class="p-card lift">
+            <div class="p-toolbar" style="margin-bottom:8px">
+              <span class="m-seal">NeurIPS'2026</span>
+              <span class="m-seal teal">Pareto &times; QD</span>
+            </div>
+            <h3 class="p-chart-title" style="margin-bottom:6px">Quality-Diversity Optimization as Multi-Objective Optimization</h3>
+            <p style="font-size:.88rem;margin-bottom:12px">
+              <span data-lang="en">Reformulating quality-diversity archives through principled multi-objective dominance and hypervolume geometry.</span>
+              <span data-lang="zh">从多目标支配与超体积几何第一性原理重构质量—多样性（QD）优化。</span>
+            </p>
+            <div class="p-actions" style="margin-bottom:0">
+              <a class="p-btn" href="https://arxiv.org/abs/2602.00478" target="_blank" rel="noopener">arXiv &nearr;</a>
+              <a class="p-btn" href="https://openreview.net/forum?id=Mh007MnyEG" target="_blank" rel="noopener">OpenReview &nearr;</a>
+            </div>
+          </article>
+
+          <article class="p-card lift">
+            <div class="p-toolbar" style="margin-bottom:8px">
+              <span class="m-seal">AAAI'2026</span>
+              <span class="m-seal teal">Symbolic Evolution</span>
+            </div>
+            <h3 class="p-chart-title" style="margin-bottom:6px">CoEvo: Continual Evolution of Symbolic Solutions Using LLMs</h3>
+            <p style="font-size:.88rem;margin-bottom:12px">
+              <span data-lang="en">Continual symbolic discovery and open-ended algorithmic synthesis under bounded evaluation budgets.</span>
+              <span data-lang="zh">受限评估预算下的连续符号演化与开放式算法发现框架。</span>
+            </p>
+            <div class="p-actions" style="margin-bottom:0">
+              <a class="p-btn" href="https://arxiv.org/abs/2412.18890" target="_blank" rel="noopener">arXiv &nearr;</a>
+              <a class="p-btn" href="https://github.com/pgg3/CoEvo" target="_blank" rel="noopener">Code &nearr;</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="p-footer">
+    <div class="p-wrap p-footer-inner">
+      <span>&copy; 2026 Ping Guo &middot; <a href="https://guo-ping.com/">guo-ping.com</a></span>
+      <span class="num">A2 &middot; Editorial Monograph</span>
+    </div>
+  </footer>
+
+  <script src="./kit/paper.js" defer></script>
+</body>
+</html>
