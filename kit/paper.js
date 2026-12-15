@@ -367,7 +367,7 @@
             var lines = ["<b>" + c + "</b>"];
             series.forEach(function (s) {
               var arr = Array.isArray(s.values) ? s.values : s.values[mId] || [];
-              if (arr[i] !== undefined) lines.push(s.label + ": <b>" + fmtNum(arr[i], d) + unit + "</b>");
+              if (arr[i] != null) lines.push(s.label + ": <b>" + (typeof arr[i] === "number" ? fmtNum(arr[i], d) + unit : String(arr[i])) + "</b>");
             });
             showTip(ev, lines.join("<br>"));
           });
@@ -376,29 +376,43 @@
       } else {
         // Grouped Bar Chart (default)
         var gw = (W - P.l - P.r) / Math.max(1, cats.length);
-        var bw = Math.min(38, (gw * 0.68) / Math.max(1, series.length));
+        var bgap = cats.length === 1 ? 14 : 4;
+        var maxBw = cats.length === 1 ? 56 : 38;
+        var bw = Math.min(maxBw, (gw * 0.72 - Math.max(0, series.length - 1) * bgap) / Math.max(1, series.length));
+        var maxChars = 0;
+        series.forEach(function (s) {
+          var arr = Array.isArray(s.values) ? s.values : s.values[mId] || [];
+          arr.forEach(function (v) {
+            if (typeof v === "number") maxChars = Math.max(maxChars, fmtNum(v, d).length);
+          });
+        });
+        var showVals = spec.showBarValues !== undefined
+          ? !!spec.showBarValues
+          : (bw + bgap >= maxChars * 6.8 + 8);
 
         cats.forEach(function (c, ci) {
           var cx = P.l + gw * (ci + 0.5);
-          var startX = cx - (series.length * bw + (series.length - 1) * 4) / 2;
+          var startX = cx - (series.length * bw + (series.length - 1) * bgap) / 2;
 
           series.forEach(function (s, si) {
             var arr = Array.isArray(s.values) ? s.values : s.values[mId] || [];
             var v = arr[ci];
             if (typeof v !== "number") return;
             var col = PALETTE[s.color] || s.color || (s.ours ? PALETTE.ours : PALETTE.muted);
-            var x = startX + si * (bw + 4);
+            var x = startX + si * (bw + bgap);
             var y = Y(v);
             svgEl("rect", {
               x: x, y: y, width: bw, height: Math.max(1, P.b - y), rx: 3,
               fill: col, "fill-opacity": s.ours ? "0.92" : "0.35"
             }, svg);
-            var vt = svgEl("text", {
-              x: x + bw / 2, y: y - 5, "text-anchor": "middle",
-              fill: s.ours ? "var(--m-accent)" : "var(--m-muted)",
-              "font-size": 11, "font-weight": s.ours ? 700 : 500, "font-family": "var(--m-font-mono)"
-            }, svg);
-            vt.textContent = fmtNum(v, d);
+            if (showVals) {
+              var vt = svgEl("text", {
+                x: x + bw / 2, y: y - 5, "text-anchor": "middle",
+                fill: s.ours ? "var(--m-accent)" : "var(--m-muted)",
+                "font-size": 11, "font-weight": s.ours ? 700 : 500, "font-family": "var(--m-font-mono)"
+              }, svg);
+              vt.textContent = fmtNum(v, d);
+            }
           });
 
           var ct = svgEl("text", { x: cx, y: P.b + 20, "text-anchor": "middle", fill: "var(--m-fg)", "font-size": 12.5, "font-weight": 600 }, svg);
@@ -420,7 +434,7 @@
             var lines = ["<b>" + c + "</b>"];
             series.forEach(function (s) {
               var arr = Array.isArray(s.values) ? s.values : s.values[mId] || [];
-              if (arr[ci] !== undefined) lines.push(s.label + ": <b>" + fmtNum(arr[ci], d) + unit + "</b>");
+              if (arr[ci] != null) lines.push(s.label + ": <b>" + (typeof arr[ci] === "number" ? fmtNum(arr[ci], d) + unit : String(arr[ci])) + "</b>");
             });
             showTip(ev, lines.join("<br>"));
           });
@@ -445,7 +459,8 @@
         var cells = cats.map(function (_, ci) {
           var v = arr[ci];
           var isBest = typeof v === "number" && Math.abs(v - bestPerCol[ci]) < 1e-9;
-          return '<td class="num' + (isBest ? " best" : "") + '">' + (v === undefined ? "—" : fmtNum(v, d) + unit) + "</td>";
+          var cellText = v == null ? "—" : (typeof v === "number" ? fmtNum(v, d) + unit : String(v));
+          return '<td class="num' + (isBest ? " best" : "") + '">' + cellText + "</td>";
         }).join("");
         return "<tr" + (s.ours ? ' class="ours"' : "") + "><td>" + s.label + "</td>" + cells + "</tr>";
       }).join("") + "</tbody>";

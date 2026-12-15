@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Papers &amp; Project Pages — Ping Guo</title>
   <link rel="canonical" href="https://papers.guo-ping.com/">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💫</text></svg>">
   <meta name="description" content="Interactive research project pages by Ping Guo on constant-memory foundation models, rate-adaptive representations, and nonconvex Pareto optimization.">
   <script>
     (function () {
@@ -74,6 +75,24 @@
         </div>
 
         <div class="p-shelf-grid" id="shelf-cards">
+          <article class="p-card lift crosshair">
+            <div class="p-toolbar" style="margin-bottom:8px">
+              <span class="m-seal">2026</span>
+              <span class="m-seal teal">0.0 B/tok &middot; 262K</span>
+            </div>
+            <h3 class="p-chart-title" style="margin-bottom:6px">Delta-Softmax Attention: Unbounded Recall with Key-Selective Erasure and Constant-Memory Scaling</h3>
+            <p style="font-size:.88rem;margin-bottom:12px">
+              <span data-lang="en">Thresholded cosine spherical-cap erasure and B=16 Survival-Time RoPE turn full attention into a 0.0 B/tok constant-memory operator—beating full KV on LongBench v2 (54.87% vs. 53.28%) with 0.38% params on frozen Qwen3.5-9B.</span>
+              <span data-lang="zh">以球冠余弦核与 B=16 生存时钟 RoPE 实现零漂移选择性擦除与物理删页，仅挂 0.38% 参数令冻结 Qwen3.5-9B 实现 262K 恒定内存并在 LongBench v2 反超全显存基座。</span>
+            </p>
+            <div class="p-actions" style="margin-bottom:0">
+              <a class="p-btn primary" href="./delta-softmax/"><span data-lang="en">Interactive &rarr;</span><span data-lang="zh">交互专页 &rarr;</span></a>
+              <a class="p-btn" href="https://arxiv.org/abs/2612.20844" target="_blank" rel="noopener">arXiv &nearr;</a>
+              <a class="p-btn" href="https://github.com/pgg3/delta-softmax" target="_blank" rel="noopener">Code &nearr;</a>
+              <a class="p-btn" href="https://huggingface.co/pgg3/Qwen3.5-9B-DeltaSoftmax" target="_blank" rel="noopener">Models &nearr;</a>
+            </div>
+          </article>
+
           <article class="p-card lift crosshair">
             <div class="p-toolbar" style="margin-bottom:8px">
               <span class="m-seal">CVPR'2026</span>

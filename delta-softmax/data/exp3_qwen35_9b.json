@@ -1,0 +1,341 @@
+{
+  "curve_262k": {
+    "categories": [
+      "4K",
+      "16K",
+      "32K",
+      "64K",
+      "128K",
+      "196K",
+      "262K"
+    ],
+    "tokens": [
+      4096,
+      16384,
+      32768,
+      65536,
+      131072,
+      196608,
+      262144
+    ],
+    "series": [
+      {
+        "id": "full",
+        "label": "Qwen3.5-9B (Full Memory)",
+        "ours": false,
+        "slope_b_per_tok": 32768.0,
+        "active_mb": [
+          177.1,
+          561.1,
+          1073.1,
+          2097.1,
+          4145.1,
+          6193.1,
+          8241.1
+        ],
+        "allocated_mb": [
+          177.1,
+          561.1,
+          1073.1,
+          2097.1,
+          4145.1,
+          6193.1,
+          8241.1
+        ],
+        "decode_tok_s": [
+          34.24,
+          34.72,
+          34.53,
+          34.58,
+          34.47,
+          34.51,
+          34.45
+        ]
+      },
+      {
+        "id": "unlim",
+        "label": "Delta-Softmax (Unlimited)",
+        "ours": true,
+        "slope_b_per_tok": 18402.0,
+        "active_mb": [
+          181.2,
+          577.0,
+          1050.2,
+          1864.9,
+          3272.4,
+          4491.0,
+          5292.5
+        ],
+        "allocated_mb": [
+          313.2,
+          577.4,
+          1105.6,
+          1898.0,
+          3482.8,
+          4539.2,
+          5331.6
+        ],
+        "decode_tok_s": [
+          33.37,
+          33.44,
+          33.7,
+          33.46,
+          33.32,
+          33.35,
+          33.4
+        ]
+      },
+      {
+        "id": "cap2048",
+        "label": "Delta-Softmax (2048 MB Pool)",
+        "ours": true,
+        "slope_b_per_tok": 0.0,
+        "active_mb": [
+          181.2,
+          577.0,
+          1050.2,
+          1864.9,
+          2097.1,
+          2097.1,
+          2097.1
+        ],
+        "allocated_mb": [
+          2097.1,
+          2097.1,
+          2097.1,
+          2097.1,
+          2097.1,
+          2097.1,
+          2097.1
+        ],
+        "decode_tok_s": [
+          33.6,
+          33.74,
+          34.12,
+          34.01,
+          33.58,
+          33.45,
+          33.48
+        ]
+      },
+      {
+        "id": "cap640",
+        "label": "Delta-Softmax (640 MB Pool)",
+        "ours": true,
+        "slope_b_per_tok": 0.0,
+        "active_mb": [
+          181.2,
+          577.0,
+          689.1,
+          689.1,
+          689.1,
+          689.1,
+          689.1
+        ],
+        "allocated_mb": [
+          689.1,
+          689.1,
+          689.1,
+          689.1,
+          689.1,
+          689.1,
+          689.1
+        ],
+        "decode_tok_s": [
+          32.7,
+          33.27,
+          33.13,
+          33.09,
+          33.01,
+          33.13,
+          33.4
+        ]
+      }
+    ]
+  },
+  "longbench_v2": {
+    "categories": [
+      "Short (180)",
+      "Medium (215)",
+      "Long (108)",
+      "Overall (503)"
+    ],
+    "series": [
+      {
+        "id": "full",
+        "label": "Qwen3.5-9B (Full Memory)",
+        "cap": "Unbounded",
+        "ours": false,
+        "short": 61.11,
+        "medium": 49.77,
+        "long": 47.22,
+        "overall": 53.28,
+        "mean_peak_mb": 2917.8,
+        "max_peak_mb": 5024.0
+      },
+      {
+        "id": "stream640",
+        "label": "StreamingLLM (640 MB)",
+        "cap": "640 MB",
+        "ours": false,
+        "short": 49.44,
+        "medium": 30.7,
+        "long": 37.04,
+        "overall": 38.77,
+        "mean_peak_mb": 638.0,
+        "max_peak_mb": 640.0
+      },
+      {
+        "id": "unlim",
+        "label": "Delta-Softmax (Unlimited)",
+        "cap": "Unlimited",
+        "ours": true,
+        "short": 61.67,
+        "medium": 53.95,
+        "long": 48.15,
+        "overall": 55.47,
+        "mean_peak_mb": 3002.5,
+        "max_peak_mb": 5182.9
+      },
+      {
+        "id": "cap2048",
+        "label": "Delta-Softmax (2048 MB)",
+        "cap": "2048 MB",
+        "ours": true,
+        "short": 62.22,
+        "medium": 51.63,
+        "long": 49.07,
+        "overall": 54.87,
+        "mean_peak_mb": 1745.2,
+        "max_peak_mb": 2047.9
+      },
+      {
+        "id": "cap640",
+        "label": "Delta-Softmax (640 MB)",
+        "cap": "640 MB",
+        "ours": true,
+        "short": 61.67,
+        "medium": 36.28,
+        "long": 43.52,
+        "overall": 46.92,
+        "mean_peak_mb": 638.3,
+        "max_peak_mb": 639.9
+      }
+    ]
+  },
+  "evalscope_5task": {
+    "categories": [
+      "GPQA-D",
+      "HMMT Feb25",
+      "HMMT Nov25",
+      "IFEval",
+      "IFBench",
+      "5-Task Avg"
+    ],
+    "series": [
+      {
+        "id": "full",
+        "label": "Qwen3.5-9B (Full Memory)",
+        "ours": false,
+        "scores": [
+          81.82,
+          73.33,
+          80.0,
+          91.5,
+          61.33,
+          77.6
+        ]
+      },
+      {
+        "id": "unlim",
+        "label": "Delta-Softmax (Unlimited)",
+        "ours": true,
+        "scores": [
+          82.32,
+          83.33,
+          80.0,
+          91.31,
+          63.67,
+          80.13
+        ]
+      },
+      {
+        "id": "cap2048",
+        "label": "Delta-Softmax (2048 MB)",
+        "ours": true,
+        "scores": [
+          82.32,
+          80.0,
+          76.67,
+          91.31,
+          64.0,
+          78.86
+        ]
+      }
+    ]
+  },
+  "ruler_128k": {
+    "categories": [
+      "4K",
+      "8K",
+      "16K",
+      "32K",
+      "64K",
+      "128K"
+    ],
+    "series": [
+      {
+        "id": "full",
+        "label": "Qwen3.5-9B (Full Memory)",
+        "ours": false,
+        "values": [
+          96.26,
+          96.23,
+          94.69,
+          94.58,
+          94.22,
+          94.27
+        ]
+      },
+      {
+        "id": "stream640",
+        "label": "StreamingLLM (640 MB)",
+        "ours": false,
+        "values": [
+          96.18,
+          96.27,
+          94.75,
+          60.53,
+          36.43,
+          27.9
+        ]
+      },
+      {
+        "id": "cap2048",
+        "label": "Delta-Softmax (2048 MB)",
+        "ours": true,
+        "values": [
+          96.33,
+          96.13,
+          94.92,
+          94.32,
+          93.02,
+          77.78
+        ]
+      },
+      {
+        "id": "cap640",
+        "label": "Delta-Softmax (640 MB)",
+        "ours": true,
+        "values": [
+          96.33,
+          96.13,
+          94.92,
+          80.94,
+          72.55,
+          68.49
+        ]
+      }
+    ]
+  }
+}
