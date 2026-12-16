@@ -746,12 +746,12 @@
             "<math " + M + "><mrow>" +
             "<msub><mi>&alpha;</mi><mi>p</mi></msub><mo>=</mo>" +
             "<mfrac>" +
-            "<mrow><msub><mi>w</mi><mi>p</mi></msub><msup><mi>e</mi><msub><mi>s</mi><mi>p</mi></msub></msup></mrow>" +
-            "<mrow><msub><mo>&sum;</mo><mi>q</mi></msub><msub><mi>w</mi><mi>q</mi></msub><msup><mi>e</mi><msub><mi>s</mi><mi>q</mi></msub></msup></mrow>" +
+            "<mrow><msup><mi>e</mi><msub><mi>&ell;</mi><mi>p</mi></msub></msup><msup><mi>e</mi><msub><mi>s</mi><mi>p</mi></msub></msup></mrow>" +
+            "<mrow><msub><mo>&sum;</mo><mi>q</mi></msub><msup><mi>e</mi><msub><mi>&ell;</mi><mi>q</mi></msub></msup><msup><mi>e</mi><msub><mi>s</mi><mi>q</mi></msub></msup></mrow>" +
             "</mfrac>" +
             "</mrow></math>" +
             '<span class="ds-s2-eq-note">' +
-            (zh ? "<i>w<sub>p</sub></i> 乘在 Softmax 分子分母上（<i>s<sub>p</sub></i> 为原 QK 打分）" : "<i>w<sub>p</sub></i> scales Softmax numerator &amp; denominator (<i>s<sub>p</sub></i> = QK score)") +
+            (zh ? "<i>e</i><sup>&ell;<sub><i>p</i></sub></sup> 乘在 Softmax 分子分母上（<i>s<sub>p</sub></i> 为原 QK 打分）" : "<i>e</i><sup>&ell;<sub><i>p</i></sub></sup> scales Softmax numerator &amp; denominator (<i>s<sub>p</sub></i> = QK score)") +
             "</span>" +
             '<span class="ds-formula-pill ' + (smallErr ? "ok" : "urgent") + '">' +
             (zh ? ("α 仅差 " + gapPct.toFixed(2) + "%") : ("α Gap " + gapPct.toFixed(2) + "%")) +
@@ -763,15 +763,15 @@
             "<msub><mi>t</mi><mi mathvariant=\"normal\">surv</mi></msub><mo>(</mo><mi>n</mi><mo>,</mo><mi>j</mi><mo>)</mo>" +
             "<mo>=</mo><mi>n</mi><mi>B</mi><mo>+</mo><mi>j</mi><mo>,</mo>" +
             "<mspace width=\"0.42em\"/><mi>n</mi><mo>=</mo>" +
-            "<mrow><munder><mo>&sum;</mo><mrow><mi>q</mi><mo>&lt;</mo><mi>p</mi></mrow></munder><mi mathvariant=\"double-struck\">I</mi><mo>[</mo><msub><mi>w</mi><mi>q</mi></msub><mo>&ge;</mo><mi>&varepsilon;</mi><mo>]</mo></mrow>" +
+            "<mrow><munder><mo>&sum;</mo><mrow><mi>q</mi><mo>&lt;</mo><mi>p</mi></mrow></munder><mi mathvariant=\"double-struck\">I</mi><mo>[</mo><msup><mi>e</mi><msub><mi>&ell;</mi><mi>q</mi></msub></msup><mo>&ge;</mo><mi>&varepsilon;</mi><mo>]</mo></mrow>" +
             "</mrow></math>" +
             '<span class="ds-s2-eq-note">' +
-            (zh ? "仅对存活页（<i>w<sub>q</sub></i> &ge; 0.01）连续编号，已删页零空洞（论文式 4）" : "Indexes surviving pages (<i>w<sub>q</sub></i> &ge; 0.01) contiguously — zero rotary holes (Eq. 4)") +
+            (zh ? "仅对存活页（<i>e</i><sup>&ell;<sub><i>q</i></sub></sup> &ge; 0.01）连续编号，已删页零空洞（论文式 4）" : "Indexes surviving pages (<i>e</i><sup>&ell;<sub><i>q</i></sub></sup> &ge; 0.01) contiguously — zero rotary holes (Eq. 4)") +
             "</span>" +
             '<span class="ds-formula-pill ' + (evictedNow ? "ok" : "urgent") + '">' +
             (evictedNow
-              ? (zh ? "w < 0.01 · 已删页紧缩 (0 空洞)" : "w < 0.01 · Evicted (0 Holes)")
-              : (zh ? "w ≥ 0.01 · 未达删页阈值" : "w ≥ 0.01 · Kept at Page 1")) +
+              ? (zh ? "exp(ℓ) < 0.01 · 已删页紧缩 (0 空洞)" : "exp(ℓ) < 0.01 · Evicted (0 Holes)")
+              : (zh ? "exp(ℓ) ≥ 0.01 · 未达删页阈值" : "exp(ℓ) ≥ 0.01 · Kept at Page 1")) +
             "</span>";
         }
       }
@@ -820,8 +820,8 @@
           svgEl("text", {
             x: cx, y: row1Y + 44, "text-anchor": "middle",
             fill: it.fact ? "var(--m-accent)" : (smallErr ? "var(--m-muted)" : "var(--m-urgent)"),
-            "font-size": 12, "font-family": "var(--m-font-mono)", "font-weight": 700
-          }, svg, "w = " + it.wt);
+            "font-size": 11.5, "font-family": "var(--m-font-mono)", "font-weight": 700
+          }, svg, "exp(ℓ) = " + it.wt);
 
           if (it.fact) {
             // Vertical arrow straight down to Inference slot
@@ -913,7 +913,7 @@
           "font-size": 12, "font-weight": 700
         }, svg, smallErr
           ? (zh ? "✓ 分母里 +0.002 与直接删掉它几乎没区别" : "✓ +0.002 in denominator ≈ deleting the term")
-          : (zh ? "⚠ 草稿 w 还很大，此时删掉分母就会失真" : "⚠ Draft w still large — deleting shifts denominator"));
+          : (zh ? "⚠ 草稿 exp(ℓ) 还很大，此时删掉分母就会失真" : "⚠ Draft exp(ℓ) still large — deleting shifts denominator"));
 
       } else {
         // =================================================================
@@ -957,8 +957,8 @@
             svgEl("text", { x: x1 + cw / 2, y: r.y + 39, "text-anchor": "middle", fill: "var(--m-muted)", "font-size": 10.5, "font-family": "var(--m-font-mono)" }, svg, "pos 0..15");
 
             svgEl("rect", { x: x2, y: r.y, width: cw, height: ch, rx: 7, fill: "var(--m-recess)", stroke: "var(--m-border-strong)" }, svg);
-            svgEl("text", { x: x2 + cw / 2, y: r.y + 22, "text-anchor": "middle", fill: "var(--m-muted)", "font-size": 11.8, "font-weight": 700 },
-              svg, (zh ? "草稿 w=" : "Draft w=") + wDraft.toFixed(3));
+            svgEl("text", { x: x2 + cw / 2, y: r.y + 22, "text-anchor": "middle", fill: "var(--m-muted)", "font-size": 11.2, "font-weight": 700 },
+              svg, (zh ? "草稿 exp(ℓ)=" : "Draft exp(ℓ)=") + wDraft.toFixed(3));
             svgEl("text", { x: x2 + cw / 2, y: r.y + 39, "text-anchor": "middle", fill: "var(--m-muted)", "font-size": 10.5, "font-family": "var(--m-font-mono)" }, svg, "pos 16..31");
 
             svgEl("rect", { x: x3, y: r.y, width: cw, height: ch, rx: 7, fill: "var(--m-surface)", stroke: "var(--m-accent)", "stroke-width": 1.6 }, svg);
@@ -995,8 +995,8 @@
                 points: (x3 - 17) + "," + (r.y + ch / 2 - 5) + " " + (x3 - 17) + "," + (r.y + ch / 2 + 5) + " " + (x3 - 8) + "," + (r.y + ch / 2),
                 fill: "var(--m-ok)"
               }, svg);
-              svgEl("text", { x: (x1 + cw + x3) / 2, y: r.y + ch / 2 - 8, "text-anchor": "middle", fill: "var(--m-ok)", "font-size": 11.2, "font-weight": 700 },
-                svg, zh ? "w < 0.01 物理删页紧缩" : "w < 0.01 evicted (0 holes)");
+              svgEl("text", { x: (x1 + cw + x3) / 2, y: r.y + ch / 2 - 8, "text-anchor": "middle", fill: "var(--m-ok)", "font-size": 10.8, "font-weight": 700 },
+                svg, zh ? "exp(ℓ) < 0.01 删页紧缩" : "exp(ℓ) < 0.01 · evicted");
 
               svgEl("rect", { x: x3, y: r.y, width: cw, height: ch, rx: 7, fill: "var(--m-ok-soft)", stroke: "var(--m-ok)", "stroke-width": 1.8 }, svg);
               svgEl("text", { x: x3 + cw / 2, y: r.y + 22, "text-anchor": "middle", fill: "var(--m-ok)", "font-size": 12.2, "font-weight": 700 }, svg, "★2 · n = 1");
@@ -1019,7 +1019,7 @@
               svgEl("text", { x: x3 + cw / 2, y: r.y + 39, "text-anchor": "middle", fill: "var(--m-ok)", "font-size": 10.5, "font-family": "var(--m-font-mono)" }, svg, "t_surv 32..47");
 
               svgEl("text", { x: 616, y: r.y + 30, fill: "var(--m-warn)", "font-size": 12, "font-weight": 700 },
-                svg, zh ? "w ≥ 0.01：草稿尚未达删页阈值，暂留 n=1" : "w ≥ 0.01: Draft above ε, kept at n=1");
+                svg, zh ? "exp(ℓ) ≥ 0.01：未达删页阈值，暂留 n=1" : "exp(ℓ) ≥ 0.01: Draft above ε, kept at n=1");
             }
           }
         });

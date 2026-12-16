@@ -82,8 +82,8 @@
             </div>
             <h3 class="p-chart-title" style="margin-bottom:6px">Delta-Softmax Attention: Unbounded Recall with Key-Selective Erasure and Constant-Memory Scaling</h3>
             <p style="font-size:.88rem;margin-bottom:12px">
-              <span data-lang="en">Thresholded cosine spherical-cap erasure and B=16 Survival-Time RoPE turn full attention into a 0.0 B/tok constant-memory operator—beating full KV on LongBench v2 (54.87% vs. 53.28%) with 0.38% params on frozen Qwen3.5-9B.</span>
-              <span data-lang="zh">以球冠余弦核与 B=16 生存时钟 RoPE 实现零漂移选择性擦除与物理删页，仅挂 0.38% 参数令冻结 Qwen3.5-9B 实现 262K 恒定内存并在 LongBench v2 反超全显存基座。</span>
+              <span data-lang="en">Thresholded cosine spherical-cap erasure and B=16 Survival-Time RoPE turn full attention into a 0.0 B/tok constant-memory operator—beating full KV on LongBench v2 in a 2048 MB pool (54.87% vs. 53.28%) and shrinking 262K state 12.0&times; (689 MB) in a 640 MB pool with 0.38% params on frozen Qwen3.5-9B.</span>
+              <span data-lang="zh">以球冠余弦核与 B=16 生存时钟 RoPE 实现零漂移选择性擦除与物理删页，仅挂 0.38% 参数令冻结 Qwen3.5-9B 在 2048 MB 恒定池于 LongBench v2 反超全显存基座（54.87% vs. 53.28%），并在 640 MB 池将 262K 状态缩至 689 MB（12.0&times;）。</span>
             </p>
             <div class="p-actions" style="margin-bottom:0">
               <a class="p-btn primary" href="./delta-softmax/"><span data-lang="en">Interactive &rarr;</span><span data-lang="zh">交互专页 &rarr;</span></a>

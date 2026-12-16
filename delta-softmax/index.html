@@ -735,16 +735,16 @@
             <span data-lang="zh">为什么“训练不删页” = “推理真删页”？</span>
           </h2>
           <p>
-            <span data-lang="en">One survival weight <i>w<sub>p</sub></i> controls both attention share <i>&alpha;<sub>p</sub></i> and Survival-Time RoPE (&varepsilon; = 0.01).</span>
-            <span data-lang="zh">同一个存活权重 <i>w<sub>p</sub></i> 同时决定注意力占比 <i>&alpha;<sub>p</sub></i> 与存活页位置 <i>t</i><sub>surv</sub>（&varepsilon; = 0.01）。</span>
+            <span data-lang="en">One survival weight <i>e</i><sup>&ell;<sub><i>p</i></sub></sup> controls both attention share <i>&alpha;<sub>p</sub></i> and Survival-Time RoPE (&varepsilon; = 0.01).</span>
+            <span data-lang="zh">同一个存活权重 <i>e</i><sup>&ell;<sub><i>p</i></sub></sup> 同时决定注意力占比 <i>&alpha;<sub>p</sub></i> 与存活页位置 <i>t</i><sub>surv</sub>（&varepsilon; = 0.01）。</span>
           </p>
         </div>
 
         <div class="p-toolbar">
           <div class="p-seg ds-step-tabs" id="evict-tab-seg" role="tablist" aria-label="Equivalence steps">
             <button type="button" class="active" data-step-tab="weight" aria-pressed="true">
-              <span data-lang="en">&#9312; Step 1: How <i>w<sub>p</sub></i> Controls Attention <i>&alpha;<sub>p</sub></i></span>
-              <span data-lang="zh">&#9312; 第一步：<i>w<sub>p</sub></i> 怎么控制注意力 <i>&alpha;<sub>p</sub></i>？</span>
+              <span data-lang="en">&#9312; Step 1: How <i>e</i><sup>&ell;<sub><i>p</i></sub></sup> Controls Attention <i>&alpha;<sub>p</sub></i></span>
+              <span data-lang="zh">&#9312; 第一步：<i>e</i><sup>&ell;<sub><i>p</i></sub></sup> 怎么控制注意力 <i>&alpha;<sub>p</sub></i>？</span>
             </button>
             <button type="button" data-step-tab="rope" aria-pressed="false">
               <span data-lang="en">&#9313; Step 2: Survival-Time RoPE <i>t</i><sub>surv</sub>(<i>n</i>, <i>j</i>) = <i>nB</i> + <i>j</i></span>
@@ -759,8 +759,8 @@
             <div class="p-range ds-s2-slider">
               <div class="p-range-head">
                 <span>
-                  <span data-lang="en">Old Draft Survival Weight <i>w</i><sub>draft</sub></span>
-                  <span data-lang="zh">拖动调节：旧草稿存活权重 <i>w</i><sub>draft</sub></span>
+                  <span data-lang="en">Old Draft Survival Weight <i>e</i><sup>&ell;<sub>draft</sub></sup></span>
+                  <span data-lang="zh">拖动调节：旧草稿存活权重 <i>e</i><sup>&ell;<sub>draft</sub></sup></span>
                 </span>
                 <b class="num" id="pg-mass-val">0.002</b>
               </div>
@@ -821,8 +821,8 @@
 
           <div class="p-card p-claim">
             <div class="p-claim-val">12.0&times; smaller @ 262K</div>
-            <p data-lang="en">8.2 GB &rarr; 689 MB active state at 33.4 tok/s.</p>
-            <p data-lang="zh">262K 状态压至 689 MB，仍保持 33.4 tok/s。</p>
+            <p data-lang="en">8.2 GB &rarr; 689 MB state in a 640 MB pool (33.4 tok/s).</p>
+            <p data-lang="zh">640 MB 池将 262K 状态压至 689 MB（33.4 tok/s）。</p>
           </div>
         </div>
       </div>
