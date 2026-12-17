@@ -110,10 +110,11 @@
     var toggleBtn = document.getElementById("hero-anim-toggle");
     if (!svg) return;
 
-    // Always auto-play on load (Windows often sets prefers-reduced-motion=true when OS animations are off)
-    var paused = false;
+    // Show the complete comparison at rest. Start playback on demand.
+    var paused = true;
+    var narrow = window.matchMedia("(max-width: 850px)");
     var timeline = [0, 1, 2, 3, 4, 5, 6, 7, 7];
-    var tickIdx = 0;
+    var tickIdx = 7;
     var timer = null;
 
     function syncBtn() {
@@ -121,7 +122,7 @@
       var stepNum = timeline[tickIdx] + 1;
       toggleBtn.classList.toggle("is-primary", paused);
       if (isZh()) {
-        toggleBtn.textContent = (paused ? "▶ 继续播放 · " : "❚❚ 暂停 · ") + stepNum + "/8";
+        toggleBtn.textContent = (paused ? "▶ 播放 · " : "❚❚ 暂停 · ") + stepNum + "/8";
       } else {
         toggleBtn.textContent = (paused ? "▶ Play · " : "❚❚ Pause · ") + stepNum + "/8";
       }
@@ -165,11 +166,15 @@
         }
       ];
 
-      rows.forEach(function (r) {
-        svgEl("text", { x: 8, y: r.y + 15, fill: "var(--m-fg)", "font-size": 13, "font-weight": 700 }, svg, r.title);
-        svgEl("text", { x: 8, y: r.y + 32, fill: "var(--m-muted)", "font-size": 11 }, svg, r.sub);
+      var compact = narrow.matches;
+      svg.setAttribute("viewBox", compact ? "0 0 360 372" : "0 0 980 172");
+      rows.forEach(function (r, idx) {
+        if (compact) r.y = 44 + idx * 124;
+        var titleY = compact ? r.y - 44 : r.y;
+        svgEl("text", { x: 8, y: titleY + 15, fill: "var(--m-fg)", "font-size": 13, "font-weight": 700 }, svg, r.title);
+        svgEl("text", { x: 8, y: titleY + 32, fill: "var(--m-muted)", "font-size": 11 }, svg, r.sub);
 
-        var x0 = 198, bw = 52, bh = 32, gap = 7;
+        var x0 = compact ? 8 : 198, bw = compact ? 39 : 52, bh = 32, gap = compact ? 4 : 7;
 
         if (r.mode === "append" || r.mode === "scalar") {
           for (var i = 0; i < 8; i++) {
@@ -260,7 +265,8 @@
         }
 
         // Right-hand outcome summary (clean bar + plain-language verdict)
-        var rx = 696;
+        var rx = compact ? 8 : 696;
+        if (compact) r.y += 38;
         if (r.mode === "append") {
           var colA = nPages >= 6 ? "var(--m-urgent)" : "var(--m-warn)";
           svgEl("rect", { x: rx, y: r.y + 11, width: 88, height: 14, rx: 4, fill: "var(--m-recess)" }, svg);
@@ -307,9 +313,8 @@
       drawHero();
     });
 
-    syncBtn();
+    narrow.addEventListener("change", drawHero);
     drawHero();
-    startLoop();
   })();
 
   /* -----------------------------------------------------------------------
@@ -319,6 +324,7 @@
     var svg = document.getElementById("cap-svg");
     if (!svg) return;
 
+    var stacked = window.matchMedia("(max-width: 620px)");
     var kapIn = document.getElementById("cap-kappa-in");
     var betIn = document.getElementById("cap-beta-in");
     var gamIn = document.getElementById("cap-gamma-in");
@@ -456,6 +462,11 @@
 
       svg.innerHTML = "";
       var cx = 148, cy = 166, R = 104;
+      var adjustable = mode !== "linear" && mode !== "writeonly";
+      svg.setAttribute("aria-valuenow", angDeg);
+      svg.setAttribute("aria-valuetext", angDeg + "°");
+      svg.setAttribute("aria-disabled", String(!adjustable));
+      svg.setAttribute("viewBox", stacked.matches ? "-12 0 320 640" : "0 0 620 315");
       var uRad = (-angDeg * Math.PI) / 180;
 
       // Title above unit sphere
@@ -550,28 +561,30 @@
       svgEl("text", { x: cx, y: 298, "text-anchor": "middle", fill: "var(--m-muted)", "font-size": 11.2, "font-weight": 600 },
         svg, zh ? "页 Key： ● 事实 F1–F4    ◌ 草稿 D1–D3" : "Page Keys:  ● Facts F1–F4   ◌ Drafts D1–D3");
 
+      // Keep the steering circle in its original coordinates and stack the plots beneath it.
+      var plots = svgEl("g", stacked.matches ? { transform: "translate(-314 322)" } : {}, svg);
       // Top-right: Exact ΔE_{τ,p}(cos θ) curve (y-axis fixed to 0..8 so β_τ and γ_p visibly scale curve height!)
       var kL = 334, kR = 602, kT = 30, kB = 116, yMax = 8.0;
       svgEl("text", { x: kL, y: 19, fill: "var(--m-fg)", "font-size": 12, "font-weight": 700 },
-        svg, zh ? "擦除量 ΔE(cos θ)" : "Erasure ΔE(cos θ)");
-      svgEl("line", { x1: kL, x2: kR, y1: kB, y2: kB, stroke: "var(--m-border-strong)" }, svg);
+        plots, zh ? "擦除量 ΔE(cos θ)" : "Erasure ΔE(cos θ)");
+      svgEl("line", { x1: kL, x2: kR, y1: kB, y2: kB, stroke: "var(--m-border-strong)" }, plots);
       var kX = function (c) { return kL + ((c + 1) / 2) * (kR - kL); };
       var kY = function (v) { return kB - Math.min(1, Math.max(0, v) / yMax) * (kB - kT); };
 
       if (mode === "delta" || mode === "relu0") {
         var cut = mode === "delta" ? kap : 0;
-        svgEl("rect", { x: kL, y: kT, width: kX(cut) - kL, height: kB - kT, fill: "var(--m-ok-soft)" }, svg);
-        svgEl("line", { x1: kX(cut), x2: kX(cut), y1: kT, y2: kB, stroke: "var(--m-urgent)", "stroke-dasharray": "3 3" }, svg);
+        svgEl("rect", { x: kL, y: kT, width: kX(cut) - kL, height: kB - kT, fill: "var(--m-ok-soft)" }, plots);
+        svgEl("line", { x1: kX(cut), x2: kX(cut), y1: kT, y2: kB, stroke: "var(--m-urgent)", "stroke-dasharray": "3 3" }, plots);
         svgEl("text", { x: (kL + kX(cut)) / 2, y: kT + 18, "text-anchor": "middle", fill: "var(--m-ok)", "font-size": 11, "font-weight": 700 },
-          svg, zh ? "严格 0 衰减" : "Exact 0");
+          plots, zh ? "严格 0 衰减" : "Exact 0");
       } else if (mode === "writeonly") {
         svgEl("text", { x: (kL + kR) / 2, y: kT + 42, "text-anchor": "middle", fill: "var(--m-urgent)", "font-size": 11, "font-weight": 700 },
-          svg, zh ? "跨步 ΔE ≡ 0（无法回溯擦除被覆写旧值）" : "Cross-step ΔE ≡ 0 (overwritten drafts stay stuck)");
+          plots, zh ? "跨步 ΔE ≡ 0（无法回溯擦除被覆写旧值）" : "Cross-step ΔE ≡ 0 (overwritten drafts stay stuck)");
       }
 
       // Reference dashed threshold line ΔE = ln(100) ≈ 4.61 (eviction level < 1%)
       var evictY = kY(Math.log(100));
-      svgEl("line", { x1: kL, x2: kR, y1: evictY, y2: evictY, stroke: "var(--m-border)", "stroke-dasharray": "2 3" }, svg);
+      svgEl("line", { x1: kL, x2: kR, y1: evictY, y2: evictY, stroke: "var(--m-border)", "stroke-dasharray": "2 3" }, plots);
 
       var pathD = "";
       for (var s = 0; s <= 100; s++) {
@@ -579,12 +592,12 @@
         var yVal = evalDamage(cVal, kap, beta, gamma);
         pathD += (s ? "L" : "M") + kX(cVal).toFixed(1) + " " + kY(yVal).toFixed(1);
       }
-      svgEl("path", { d: pathD, fill: "none", stroke: mode === "delta" ? "var(--m-accent)" : "var(--m-urgent)", "stroke-width": 2.2 }, svg);
+      svgEl("path", { d: pathD, fill: "none", stroke: mode === "delta" ? "var(--m-accent)" : "var(--m-urgent)", "stroke-width": 2.2 }, plots);
       [-1, 0, kap, 1].forEach(function (tk, idx) {
         if (idx === 2 && mode !== "delta") return;
         if (idx === 1 && mode === "delta" && Math.abs(kap) < 0.14) return;
         svgEl("text", { x: kX(tk), y: kB + 13, "text-anchor": "middle", fill: idx === 2 ? "var(--m-urgent)" : "var(--m-muted)", "font-size": 9.5, "font-family": "var(--m-font-mono)" },
-          svg, idx === 2 ? "κ=" + kap.toFixed(2) : String(tk));
+          plots, idx === 2 ? "κ=" + kap.toFixed(2) : String(tk));
       });
 
       // Every page dot now lies 100% ON the curve ΔE(cos θ)
@@ -593,16 +606,16 @@
           cx: kX(item.cos), cy: kY(item.dmg), r: 3.8,
           fill: item.p.draft ? "var(--m-warn)" : (item.dmg === 0 ? "var(--m-ok)" : "var(--m-urgent)"),
           stroke: "var(--m-surface)", "stroke-width": 1
-        }, svg);
+        }, plots);
       });
 
       // Bottom-right: Surviving weight exp(-ΔE_{τ,p}) bars across all 7 pages
       var bL = 408, bR = 558, bT = 164, rowH = 20;
       svgEl("text", { x: 334, y: 151, fill: "var(--m-fg)", "font-size": 12, "font-weight": 700 },
-        svg, zh ? "存活权重 exp(−ΔE)" : "Survival exp(−ΔE)");
+        plots, zh ? "存活权重 exp(−ΔE)" : "Survival exp(−ΔE)");
 
       var epsX = bL + 0.01 * (bR - bL);
-      svgEl("line", { x1: epsX, x2: epsX, y1: bT - 4, y2: bT + 7 * rowH - 2, stroke: "var(--m-urgent)", "stroke-dasharray": "2 2" }, svg);
+      svgEl("line", { x1: epsX, x2: epsX, y1: bT - 4, y2: bT + 7 * rowH - 2, stroke: "var(--m-urgent)", "stroke-dasharray": "2 2" }, plots);
 
       computed.forEach(function (item, idx) {
         var ry = bT + idx * rowH;
@@ -612,14 +625,14 @@
           : (item.dmg === 0 ? "var(--m-ok)" : "var(--m-urgent)");
 
         svgEl("text", { x: 334, y: ry + 11, fill: item.p.draft ? "var(--m-muted)" : "var(--m-fg)", "font-size": 11, "font-weight": item.p.draft ? 500 : 700 },
-          svg, zh ? item.p.zh : item.p.en);
-        svgEl("rect", { x: bL, y: ry + 1, width: bR - bL, height: 12, rx: 3, fill: "var(--m-recess)" }, svg);
+          plots, zh ? item.p.zh : item.p.en);
+        svgEl("rect", { x: bL, y: ry + 1, width: bR - bL, height: 12, rx: 3, fill: "var(--m-recess)" }, plots);
         svgEl("rect", {
           x: bL, y: ry + 1, width: Math.max(evicted ? 2 : 3, item.surv * (bR - bL)), height: 12, rx: 3,
           fill: barCol, "fill-opacity": evicted ? "0.35" : "0.88"
-        }, svg);
+        }, plots);
         var pctTxt = evicted ? (zh ? "✕ 已删" : "✕ 0%") : (item.surv * 100).toFixed(item.surv > 0.999 ? 0 : 1) + "%";
-        svgEl("text", { x: bR + 6, y: ry + 11, fill: barCol, "font-size": 10.5, "font-weight": 700, "font-family": "var(--m-font-mono)" }, svg, pctTxt);
+        svgEl("text", { x: bR + 6, y: ry + 11, fill: barCol, "font-size": 10.5, "font-weight": 700, "font-family": "var(--m-font-mono)" }, plots, pctTxt);
       });
 
       // Sync 2 clean numeric readout cards
@@ -669,13 +682,26 @@
       var pt = svg.createSVGPoint();
       pt.x = ev.clientX; pt.y = ev.clientY;
       var loc = pt.matrixTransform(ctm.inverse());
-      if (loc.x <= 290) {
+      if (loc.x <= 290 && loc.y < 315) {
         dragging = true;
         steerFromEvent(ev);
       }
     });
     window.addEventListener("pointermove", function (ev) { if (dragging) steerFromEvent(ev); });
     window.addEventListener("pointerup", function () { dragging = false; });
+    window.addEventListener("pointercancel", function () { dragging = false; });
+    svg.addEventListener("keydown", function (ev) {
+      if (mode === "linear" || mode === "writeonly") return;
+      var step = ev.shiftKey ? 10 : 1;
+      if (ev.key === "ArrowRight" || ev.key === "ArrowUp") angDeg = (angDeg + step) % 360;
+      else if (ev.key === "ArrowLeft" || ev.key === "ArrowDown") angDeg = (angDeg - step + 360) % 360;
+      else if (ev.key === "Home") angDeg = 0;
+      else if (ev.key === "End") angDeg = 359;
+      else return;
+      ev.preventDefault();
+      render();
+    });
+    stacked.addEventListener("change", render);
 
     if (modeSeg) {
       modeSeg.querySelectorAll("button").forEach(function (btn) {
@@ -1052,6 +1078,13 @@
      - mountPareto     : 2D Pareto Frontier scatter (345M / 125M)
      - mountHeatmap    : Annotated Recall x Kept-KV matrix (8x Super-Rank)
      ----------------------------------------------------------------------- */
+  function attachPlot(grid, svg) {
+    var plot = document.createElement("div");
+    plot.className = "ds-scroll-plot";
+    plot.appendChild(svg);
+    grid.appendChild(plot);
+  }
+
   function buildCardShell(sel, title, legendItems, metrics, onMetric) {
     var box = document.querySelector(sel);
     if (!box) return null;
@@ -1115,7 +1148,8 @@
 
     var grid = document.createElement("div");
     grid.className = "ds-split-body";
-    var svg = svgEl("svg", { class: "p-chart-svg", viewBox: "0 0 680 280", role: "img" }, grid);
+    var svg = svgEl("svg", { class: "p-chart-svg", viewBox: "0 0 680 280", role: "img" });
+    attachPlot(grid, svg);
     var tw = document.createElement("div");
     tw.className = "table-wrap";
     var tbl = document.createElement("table");
@@ -1209,7 +1243,7 @@
       var grid = document.createElement("div");
       grid.className = "ds-split-body";
       svg.parentNode.insertBefore(grid, svg);
-      grid.appendChild(svg);
+      attachPlot(grid, svg);
       grid.appendChild(wrap);
       det.remove();
     }

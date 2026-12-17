@@ -3,9 +3,8 @@
    1. Day / Night theme sync (shared key 'pg-web-theme' with guo-ping.com)
    2. EN / ZH bilingual switch ('pg-web-lang' + URL ?lang=zh|en override)
    3. Sticky nav sliding ink underline + section scroll-spy
-   4. 4.4% cursor porcelain sheen on .p-card / .kpi-box
-   5. Declarative [data-codebox] tabs + 1-click clipboard copy
-   6. PaperKit.mountChart(el, spec): SVG grouped-bar & line charts + hover
+   4. Declarative [data-codebox] tabs + 1-click clipboard copy
+   5. PaperKit.mountChart(el, spec): SVG grouped-bar & line charts + hover
       tooltip + auto-synced 3-line academic <details> table
    ========================================================================= */
 (function () {
@@ -18,8 +17,10 @@
     var btn = document.getElementById("theme-toggle");
     if (btn) {
       var night = t === "night";
-      btn.textContent = night ? "☀" : "☾";
-      btn.title = night ? "Porcelain Day" : "Soft Mineral Night";
+      var sun = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>';
+      var moon = '<path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/>';
+      btn.innerHTML = '<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" fill="none" aria-hidden="true">' + (night ? sun : moon) + '</svg>';
+      btn.setAttribute("aria-pressed", String(night));
     }
   }
   var savedTheme = "day";
@@ -52,6 +53,8 @@
   function applyLang(lang) {
     var l = lang === "zh" ? "zh" : "en";
     root.setAttribute("data-blog-lang", l);
+    root.lang = l === "zh" ? "zh-CN" : "en";
+    try { localStorage.setItem("pg-web-lang", l); } catch (err) {}
     var btns = document.querySelectorAll("[data-set-lang]");
     for (var i = 0; i < btns.length; i++) {
       var active = btns[i].getAttribute("data-set-lang") === l;
@@ -66,7 +69,11 @@
     var btn = e.target.closest && e.target.closest("[data-set-lang]");
     if (!btn) return;
     var next = btn.getAttribute("data-set-lang");
-    try { localStorage.setItem("pg-web-lang", next); } catch (err) {}
+    var url = new URL(location.href);
+    if (url.searchParams.has("lang")) {
+      url.searchParams.set("lang", next);
+      history.replaceState(history.state, "", url);
+    }
     applyLang(next);
   });
 
@@ -90,12 +97,19 @@
   function setActiveNav(el) {
     if (!el) return;
     activeLink = el;
-    navLinks.forEach(function (a) { a.classList.toggle("active", a === el); });
+    navLinks.forEach(function (a) {
+      a.classList.toggle("active", a === el);
+      if (a === el) a.setAttribute("aria-current", "location");
+      else a.removeAttribute("aria-current");
+    });
+    if (el.offsetLeft < nav.scrollLeft || el.offsetLeft + el.offsetWidth > nav.scrollLeft + nav.clientWidth)
+      nav.scrollLeft = el.offsetLeft - (nav.clientWidth - el.offsetWidth) / 2;
     moveInk(el);
   }
 
   if (nav && navLinks.length) {
     setActiveNav(activeLink);
+    if (document.fonts) document.fonts.ready.then(function () { moveInk(activeLink); });
     navLinks.forEach(function (a) {
       a.addEventListener("mouseenter", function () { moveInk(a); });
     });
@@ -103,39 +117,30 @@
     window.addEventListener("resize", function () { moveInk(activeLink); });
     window.addEventListener("paperkit:lang", function () { setTimeout(function () { moveInk(activeLink); }, 20); });
 
-    if ("IntersectionObserver" in window) {
-      var spy = new IntersectionObserver(
-        function (entries) {
-          entries.forEach(function (ent) {
-            if (!ent.isIntersecting) return;
-            var hit = navLinks.find(function (a) { return a.getAttribute("href") === "#" + ent.target.id; });
-            if (hit) setActiveNav(hit);
-          });
-        },
-        { rootMargin: "-35% 0px -55% 0px" }
-      );
-      navLinks.forEach(function (a) {
-        var sec = document.getElementById(a.getAttribute("href").slice(1));
-        if (sec) spy.observe(sec);
-      });
+    var sections = navLinks.map(function (link) {
+      return document.getElementById(link.hash.slice(1));
+    });
+    var pending = false;
+    function followScroll() {
+      pending = false;
+      var next = navLinks[0];
+      for (var i = 0; i < sections.length; i++) {
+        if (sections[i] && sections[i].getBoundingClientRect().top <= window.innerHeight * .34)
+          next = navLinks[i];
+      }
+      if (next !== activeLink) setActiveNav(next);
     }
+    function scheduleSpy() {
+      if (!pending) requestAnimationFrame(followScroll);
+      pending = true;
+    }
+    window.addEventListener("scroll", scheduleSpy, { passive: true });
+    window.addEventListener("resize", scheduleSpy);
+    window.addEventListener("paperkit:lang", scheduleSpy);
+    scheduleSpy();
   }
 
-  // 4. Porcelain Cursor Sheen
-  document.addEventListener(
-    "pointermove",
-    function (e) {
-      var card = e.target && e.target.closest && e.target.closest(".p-card, .kpi-box");
-      if (!card) return;
-      var r = card.getBoundingClientRect();
-      card.classList.add("has-spot");
-      card.style.setProperty("--mx", e.clientX - r.left + "px");
-      card.style.setProperty("--my", e.clientY - r.top + "px");
-    },
-    { passive: true }
-  );
-
-  // 5. Clipboard + Declarative Codeboxes ([data-codebox])
+  // 4. Clipboard + Declarative Codeboxes ([data-codebox])
   function copyText(text, btn) {
     var done = function (ok) {
       if (!btn) return;
@@ -191,7 +196,7 @@
     }
   });
 
-  // 6. Declarative SVG Chart + Auto-Synced Three-Line Table
+  // 5. Declarative SVG Chart + Auto-Synced Three-Line Table
   var PALETTE = {
     ours: "var(--m-accent)",
     teal: "var(--m-teal)",

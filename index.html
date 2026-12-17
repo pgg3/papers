@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Papers &amp; Project Pages — Ping Guo</title>
   <link rel="canonical" href="https://papers.guo-ping.com/">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💫</text></svg>">
+  <link rel="icon" href="./kit/mark.svg">
+  <meta name="author" content="Ping Guo">
   <meta name="description" content="Interactive research project pages by Ping Guo on constant-memory foundation models, rate-adaptive representations, and nonconvex Pareto optimization.">
   <script>
     (function () {
@@ -15,143 +16,243 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="./kit/paper.css">
+  <link rel="stylesheet" href="./kit/paper.css?v=20261217b">
+  <style>
+    .shelf-intro {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      align-items: center;
+      gap: 24px;
+      padding: clamp(32px, 3.3vw, 52px) 0;
+    }
+    .shelf-heading {
+      margin: 0;
+      color: var(--ink);
+      font: 460 clamp(56px, 7vw, 92px)/1.05 var(--display);
+      letter-spacing: -.033em;
+    }
+    .shelf-heading [data-lang="zh"] {
+      font: 550 .78em/1.25 var(--sans);
+      letter-spacing: .015em;
+    }
+    .shelf-summary {
+      margin: 12px 0 20px;
+      max-width: 48ch;
+      color: var(--body);
+      font-size: clamp(16px, 1.45vw, 19px);
+      line-height: 1.6;
+      text-wrap: pretty;
+    }
+    .shelf-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 20px;
+      margin-top: 8px;
+      font: 550 14px/1.8 var(--sans);
+    }
+    .shelf-links a { white-space: nowrap; }
+    .shelf-intro .shelf-links { font-size: 15px; gap: 6px 24px; }
+    .shelf-plate {
+      display: grid;
+      justify-items: center;
+      justify-self: center;
+      text-align: center;
+      color: var(--accent);
+      font-size: 14px;
+      font-weight: 550;
+    }
+    .shelf-plate svg { width: clamp(260px, 23vw, 336px); height: auto; }
+    .shelf-plate text { fill: var(--ink); font: italic 22px var(--display); }
+    .shelf-entry {
+      display: grid;
+      grid-template-columns: clamp(148px, 16vw, 222px) minmax(0, 1fr);
+      row-gap: 8px;
+      border-top: 1px solid var(--rule);
+      padding: 26px 0;
+    }
+    .shelf-source {
+      margin: .25em 0 0;
+      font: 500 14px/1.4 var(--mono);
+      letter-spacing: .01em;
+      color: var(--accent);
+    }
+    .shelf-source::before {
+      content: "";
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border: 1.5px solid currentColor;
+      border-radius: 50%;
+      vertical-align: 2px;
+      margin-right: 12px;
+    }
+    .shelf-title {
+      margin: 0;
+      max-width: 41em;
+      color: var(--ink);
+      font: 570 clamp(18px, 1.52vw, 22px)/1.35 var(--sans);
+      letter-spacing: -.025em;
+      text-wrap: balance;
+    }
+    .shelf-title a { color: inherit; }
+    .shelf-title a:hover { color: var(--accent); }
+    .shelf-term { white-space: nowrap; }
+    .shelf-note {
+      margin: 7px 0 0;
+      max-width: 88ch;
+      color: var(--body);
+      font-size: 15px;
+      line-height: 1.62;
+      text-wrap: pretty;
+      font-variant-numeric: tabular-nums;
+    }
+    @media (max-width: 720px) {
+      .shelf-intro { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 36px 0 26px; }
+      .shelf-heading { font-size: clamp(40px, 11vw, 62px); }
+      .shelf-summary { margin: 9px 0 14px; }
+      .shelf-plate svg { width: 225px; }
+      .shelf-entry { grid-template-columns: minmax(0, 1fr); padding: 20px 0; }
+      .shelf-source { margin: 0; font-size: 13px; }
+      .shelf-links, .shelf-intro .shelf-links { font-size: 14px; gap: 6px 16px; }
+    }
+  </style>
 </head>
 <body>
   <header class="p-masthead">
     <div class="p-wrap p-masthead-inner">
       <a class="p-brand" href="https://guo-ping.com/">
-        <span class="m-seal">PG</span>
+        <span class="p-symbol" aria-hidden="true"></span>
         <span>Ping Guo</span>
-        <span class="p-brand-sub">/ Papers</span>
       </a>
       <div class="p-controls">
         <div class="lang-switch" role="group" aria-label="Language">
           <button type="button" data-set-lang="en" class="active">EN</button>
-          <button type="button" data-set-lang="zh">中文</button>
+          <button type="button" data-set-lang="zh" lang="zh">中文</button>
         </div>
         <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle theme">☾</button>
       </div>
     </div>
   </header>
 
-  <main>
-    <section class="p-hero">
-      <div class="p-wrap m-reveal">
-        <p class="p-kicker">
-          <span data-lang="en">Selected Papers &middot; Interactive Project Pages</span>
-          <span data-lang="zh">代表工作 &middot; 交互式论文专页</span>
-        </p>
-        <h1 class="p-title">
-          <span data-lang="en">Constant-Memory Foundation Models &amp; Mathematical Optimization</span>
-          <span data-lang="zh">恒定内存基础模型与数学最优化代表作书架</span>
+  <main class="p-wrap">
+    <div class="shelf-intro">
+      <div>
+        <h1 class="shelf-heading">
+          <span data-lang="en">Project Pages</span>
+          <span data-lang="zh">论文书架</span>
         </h1>
-        <p class="p-subtitle">
-          <span data-lang="en">Companion interactive explainers, empirical benchmarks, and reproducible artifacts for selected publications. For the complete publication list and biography, visit <a href="https://guo-ping.com/publications.html">guo-ping.com</a>.</span>
-          <span data-lang="zh">收录代表性工作的交互式机理演示、可切换实验看板与开源复现入口。完整论文列表与个人简介见主站 <a href="https://guo-ping.com/publications.html">guo-ping.com</a>。</span>
+        <p class="shelf-summary">
+          <span data-lang="en">Explore my work on constant-memory foundation models and mathematical optimization through papers, demos and code.</span>
+          <span data-lang="zh">这里收录我在恒定内存基础模型与数学最优化方向的代表论文、交互演示和开源代码。</span>
         </p>
-        <div class="p-actions">
-          <a class="p-btn primary" href="https://guo-ping.com/">
-            <span data-lang="en">&larr; Academic Homepage</span>
-            <span data-lang="zh">&larr; 返回学术主页</span>
-          </a>
-          <a class="p-btn" href="https://guo-ping.com/publications.html">
-            <span data-lang="en">All Publications</span>
-            <span data-lang="zh">全部论文列表</span>
-          </a>
-          <a class="p-btn" href="https://github.com/pgg3" target="_blank" rel="noopener">GitHub &nearr;</a>
+        <div class="shelf-links">
+          <a href="https://guo-ping.com/"><span data-lang="en">Home</span><span data-lang="zh">学术主页</span> ↗</a>
+          <a href="https://guo-ping.com/publications.html"><span data-lang="en">All publications</span><span data-lang="zh">全部论文</span> ↗</a>
+          <a href="https://github.com/pgg3" target="_blank" rel="noopener">GitHub ↗</a>
         </div>
       </div>
-    </section>
 
-    <section class="p-sec">
-      <div class="p-wrap">
-        <div class="p-sec-head">
-          <p class="p-kicker">&sect;01 &middot; PUBLISHED HIGHLIGHTS</p>
-          <h2>
-            <span data-lang="en">Selected Works</span>
-            <span data-lang="zh">已公开代表工作</span>
-          </h2>
+      <a class="shelf-plate" href="./delta-softmax/">
+        <!-- Unit-circle section of the spherical cap, illustrated at cos(theta) = 3/5. -->
+        <svg viewBox="-142 -119 344 242" fill="none" aria-hidden="true">
+          <defs>
+            <pattern id="cap-hatching" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+              <path d="M0 0V4" stroke="currentColor" stroke-width="1.5"/>
+            </pattern>
+          </defs>
+          <g stroke="currentColor">
+            <path d="M-119 0H0M0 -109V109" stroke-dasharray="4 4" opacity=".5"/>
+            <circle r="100" stroke-width="1.4"/>
+            <path d="M60 -80A100 100 0 0 1 60 80Z" fill="url(#cap-hatching)" stroke-width="1.8"/>
+            <path d="M60 -80L0 0L60 80M23 0A23 23 0 0 0 13.8 -18.4M52 0V-8H60" stroke-width="1.3"/>
+            <path d="M0 0H135L127 -4M135 0L127 4" stroke="var(--ink)" stroke-width="1.5"/>
+            <path d="M60 -80H104" stroke-dasharray="3 3"/>
+            <circle cx="60" cy="-80" r="3" fill="currentColor"/>
+            <circle cx="60" cy="80" r="3" fill="currentColor"/>
+            <circle r="2.5" fill="var(--ink)" stroke="none"/>
+          </g>
+          <text x="26" y="-9">θ</text>
+          <text x="43" y="22">κ</text>
+          <text x="141" y="5">u</text>
+          <text x="108" y="-74">κ = cos θ</text>
+        </svg>
+        <span data-lang="en">Delta-Softmax · Spherical cap →</span>
+        <span data-lang="zh">Delta-Softmax · 探索球冠擦除机制 →</span>
+      </a>
+    </div>
+
+    <div id="shelf-cards">
+      <article class="shelf-entry">
+        <p class="shelf-source">arXiv 2026</p>
+        <div>
+          <h2 class="shelf-title" lang="en"><a href="./delta-softmax/">Delta-Softmax Attention: Unbounded Recall with <span class="shelf-term">Key-Selective</span> Erasure and <span class="shelf-term">Constant-Memory</span> Scaling</a></h2>
+          <p class="shelf-note">
+            <span data-lang="en">Thresholded cosine erasure and Survival-Time RoPE (B=16) keep memory growth at 0.0&nbsp;B/tok with 0.38% extra parameters on frozen Qwen3.5-9B. With a 2048&nbsp;MB pool, Delta-Softmax scores 54.87% on LongBench v2 versus 53.28% for full KV. With a 640&nbsp;MB pool, it reduces the state at 262K tokens by 12.0× to 689&nbsp;MB.</span>
+            <span data-lang="zh">球冠余弦核根据键的相似度选择性擦除并回收物理页，配合生存时钟 RoPE（B=16），在冻结的 Qwen3.5-9B 上仅增加 0.38% 参数，内存增量为 0.0&nbsp;B/tok。使用 2048&nbsp;MB 内存池时，LongBench v2 得分为 54.87%，完整 KV 基线为 53.28%。改用 640&nbsp;MB 内存池后，262K 词元的状态占用降至 689&nbsp;MB，压缩比为 12.0×。</span>
+          </p>
+          <div class="shelf-links">
+            <a href="./delta-softmax/"><span data-lang="en">Interactive demo</span><span data-lang="zh">交互专页</span> →</a>
+            <a href="https://arxiv.org/abs/2612.20844" target="_blank" rel="noopener">arXiv</a>
+            <a href="https://github.com/pgg3/delta-softmax" target="_blank" rel="noopener"><span data-lang="en">Code</span><span data-lang="zh">代码</span></a>
+            <a href="https://huggingface.co/pgg3/Qwen3.5-9B-DeltaSoftmax" target="_blank" rel="noopener"><span data-lang="en">Models</span><span data-lang="zh">模型</span></a>
+          </div>
         </div>
+      </article>
 
-        <div class="p-shelf-grid" id="shelf-cards">
-          <article class="p-card lift crosshair">
-            <div class="p-toolbar" style="margin-bottom:8px">
-              <span class="m-seal">2026</span>
-              <span class="m-seal teal">0.0 B/tok &middot; 262K</span>
-            </div>
-            <h3 class="p-chart-title" style="margin-bottom:6px">Delta-Softmax Attention: Unbounded Recall with Key-Selective Erasure and Constant-Memory Scaling</h3>
-            <p style="font-size:.88rem;margin-bottom:12px">
-              <span data-lang="en">Thresholded cosine spherical-cap erasure and B=16 Survival-Time RoPE turn full attention into a 0.0 B/tok constant-memory operator—beating full KV on LongBench v2 in a 2048 MB pool (54.87% vs. 53.28%) and shrinking 262K state 12.0&times; (689 MB) in a 640 MB pool with 0.38% params on frozen Qwen3.5-9B.</span>
-              <span data-lang="zh">以球冠余弦核与 B=16 生存时钟 RoPE 实现零漂移选择性擦除与物理删页，仅挂 0.38% 参数令冻结 Qwen3.5-9B 在 2048 MB 恒定池于 LongBench v2 反超全显存基座（54.87% vs. 53.28%），并在 640 MB 池将 262K 状态缩至 689 MB（12.0&times;）。</span>
-            </p>
-            <div class="p-actions" style="margin-bottom:0">
-              <a class="p-btn primary" href="./delta-softmax/"><span data-lang="en">Interactive &rarr;</span><span data-lang="zh">交互专页 &rarr;</span></a>
-              <a class="p-btn" href="https://arxiv.org/abs/2612.20844" target="_blank" rel="noopener">arXiv &nearr;</a>
-              <a class="p-btn" href="https://github.com/pgg3/delta-softmax" target="_blank" rel="noopener">Code &nearr;</a>
-              <a class="p-btn" href="https://huggingface.co/pgg3/Qwen3.5-9B-DeltaSoftmax" target="_blank" rel="noopener">Models &nearr;</a>
-            </div>
-          </article>
-
-          <article class="p-card lift crosshair">
-            <div class="p-toolbar" style="margin-bottom:8px">
-              <span class="m-seal">CVPR'2026</span>
-              <span class="m-seal teal">Few-for-Many</span>
-            </div>
-            <h3 class="p-chart-title" style="margin-bottom:6px">Few-for-Many Personalized Federated Learning</h3>
-            <p style="font-size:.88rem;margin-bottom:12px">
-              <span data-lang="en">Serving diverse client preferences on shared communication bottlenecks without multiplying personalized model copies.</span>
-              <span data-lang="zh">在受限通信瓶颈下以极少共享基底同时服务连续异构客户端偏好，免除个性化模型副本膨胀。</span>
-            </p>
-            <div class="p-actions" style="margin-bottom:0">
-              <a class="p-btn" href="https://arxiv.org/abs/2603.11992" target="_blank" rel="noopener">arXiv &nearr;</a>
-              <a class="p-btn" href="https://github.com/pgg3/FedFew" target="_blank" rel="noopener">Code &nearr;</a>
-            </div>
-          </article>
-
-          <article class="p-card lift">
-            <div class="p-toolbar" style="margin-bottom:8px">
-              <span class="m-seal">NeurIPS'2026</span>
-              <span class="m-seal teal">Pareto &times; QD</span>
-            </div>
-            <h3 class="p-chart-title" style="margin-bottom:6px">Quality-Diversity Optimization as Multi-Objective Optimization</h3>
-            <p style="font-size:.88rem;margin-bottom:12px">
-              <span data-lang="en">Reformulating quality-diversity archives through principled multi-objective dominance and hypervolume geometry.</span>
-              <span data-lang="zh">从多目标支配与超体积几何第一性原理重构质量—多样性（QD）优化。</span>
-            </p>
-            <div class="p-actions" style="margin-bottom:0">
-              <a class="p-btn" href="https://arxiv.org/abs/2602.00478" target="_blank" rel="noopener">arXiv &nearr;</a>
-              <a class="p-btn" href="https://openreview.net/forum?id=Mh007MnyEG" target="_blank" rel="noopener">OpenReview &nearr;</a>
-            </div>
-          </article>
-
-          <article class="p-card lift">
-            <div class="p-toolbar" style="margin-bottom:8px">
-              <span class="m-seal">AAAI'2026</span>
-              <span class="m-seal teal">Symbolic Evolution</span>
-            </div>
-            <h3 class="p-chart-title" style="margin-bottom:6px">CoEvo: Continual Evolution of Symbolic Solutions Using LLMs</h3>
-            <p style="font-size:.88rem;margin-bottom:12px">
-              <span data-lang="en">Continual symbolic discovery and open-ended algorithmic synthesis under bounded evaluation budgets.</span>
-              <span data-lang="zh">受限评估预算下的连续符号演化与开放式算法发现框架。</span>
-            </p>
-            <div class="p-actions" style="margin-bottom:0">
-              <a class="p-btn" href="https://arxiv.org/abs/2412.18890" target="_blank" rel="noopener">arXiv &nearr;</a>
-              <a class="p-btn" href="https://github.com/pgg3/CoEvo" target="_blank" rel="noopener">Code &nearr;</a>
-            </div>
-          </article>
+      <article class="shelf-entry">
+        <p class="shelf-source">CVPR 2026</p>
+        <div>
+          <h2 class="shelf-title" lang="en"><a href="https://arxiv.org/abs/2603.11992">Few-for-Many Personalized Federated Learning</a></h2>
+          <p class="shelf-note">
+            <span data-lang="en">A few shared models serve clients with different preferences under a communication budget, without a separate model copy for every client.</span>
+            <span data-lang="zh">在通信受限时，用少量共享基底满足不同客户端的个性化偏好，无需为每个客户端保留单独的模型副本。</span>
+          </p>
+          <div class="shelf-links">
+            <a href="https://arxiv.org/abs/2603.11992" target="_blank" rel="noopener">arXiv</a>
+            <a href="https://github.com/pgg3/FedFew" target="_blank" rel="noopener"><span data-lang="en">Code</span><span data-lang="zh">代码</span></a>
+          </div>
         </div>
-      </div>
-    </section>
+      </article>
+
+      <article class="shelf-entry">
+        <p class="shelf-source">NeurIPS 2026</p>
+        <div>
+          <h2 class="shelf-title" lang="en"><a href="https://arxiv.org/abs/2602.00478">Quality-Diversity Optimization as Multi-Objective Optimization</a></h2>
+          <p class="shelf-note">
+            <span data-lang="en">Pareto dominance and hypervolume geometry give a multi-objective formulation of quality-diversity archives.</span>
+            <span data-lang="zh">用帕累托支配关系与超体积几何，将质量与多样性优化中的解集存档问题表述为多目标优化问题。</span>
+          </p>
+          <div class="shelf-links">
+            <a href="https://arxiv.org/abs/2602.00478" target="_blank" rel="noopener">arXiv</a>
+            <a href="https://openreview.net/forum?id=Mh007MnyEG" target="_blank" rel="noopener">OpenReview</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="shelf-entry">
+        <p class="shelf-source">AAAI 2026</p>
+        <div>
+          <h2 class="shelf-title" lang="en"><a href="https://arxiv.org/abs/2412.18890">CoEvo: Continual Evolution of Symbolic Solutions Using LLMs</a></h2>
+          <p class="shelf-note">
+            <span data-lang="en">CoEvo uses language models to evolve symbolic solutions and discover algorithms under a fixed evaluation budget.</span>
+            <span data-lang="zh">CoEvo 在有限的评估预算下，用大语言模型持续演化符号解，探索新的算法。</span>
+          </p>
+          <div class="shelf-links">
+            <a href="https://arxiv.org/abs/2412.18890" target="_blank" rel="noopener">arXiv</a>
+            <a href="https://github.com/pgg3/CoEvo" target="_blank" rel="noopener"><span data-lang="en">Code</span><span data-lang="zh">代码</span></a>
+          </div>
+        </div>
+      </article>
+    </div>
   </main>
 
   <footer class="p-footer">
     <div class="p-wrap p-footer-inner">
       <span>&copy; 2026 Ping Guo &middot; <a href="https://guo-ping.com/">guo-ping.com</a></span>
-      <span class="num">papers.guo-ping.com</span>
+      <span>papers.guo-ping.com</span>
     </div>
   </footer>
 
-  <script src="./kit/paper.js" defer></script>
+  <script src="./kit/paper.js?v=20261217b" defer></script>
 </body>
 </html>

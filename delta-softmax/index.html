@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Delta-Softmax Attention — Key-Selective Erasure &amp; Constant-Memory Scaling</title>
   <link rel="canonical" href="https://papers.guo-ping.com/delta-softmax/">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💫</text></svg>">
   <meta name="description" content="Interactive monograph for Delta-Softmax Attention: thresholded cosine spherical-cap erasure, B=16 soft-to-hard streaming equivalence, Survival-Time RoPE, and Qwen3.5-9B-DeltaSoftmax 0.0 B/tok scaling across 262K tokens.">
   <script>
     (function () {
@@ -15,16 +14,13 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="./kit/paper.css">
+  <link rel="icon" href="./kit/mark.svg">
+  <link rel="stylesheet" href="./kit/paper.css?v=20261217b">
   <style>
-    /* 6-Tier Editorial Type Scale (replaces 25+ ad-hoc sizes) */
     :root {
-      --t-display: clamp(1.65rem, 3.2vw, 2.4rem);   /* T1 · 38.4px · Hero main title */
-      --t-h2:      clamp(1.25rem, 1.9vw, 1.52rem);  /* T2 · 24.3px · Section H2 & claim metric */
-      --t-h3:      clamp(1.00rem, 1.45vw, 1.18rem); /* T3 · 18.9px · Hero subtitle / chart title / display math */
-      --t-body:    0.9375rem;                       /* T4 · 15px   · Section lead prose & brand */
-      --t-ui:      0.8125rem;                       /* T5 · 13px   · Nav / authors / buttons / code / tables / claim text */
-      --t-micro:   0.75rem;                         /* T6 · 12px   · Kickers / affils / seals / legends / small tabs */
+      --t-h3: clamp(1rem, 1.45vw, 1.2rem);
+      --t-ui: .875rem;
+      --t-micro: .775rem;
 
       /* Unified Chart Palette: Single-Hue Slate-Blue Ramp (Ours) + Neutral Baselines */
       --c-ours-1: #8bb2d9;
@@ -40,7 +36,7 @@
       --hm-base-mid: #e6ebf1;
       --hm-base-lo: #f3f5f8;
       --hm-base-fg: #333b48;
-      --hm-base-lo-fg: #8792a3;
+      --hm-base-lo-fg: #596577;
 
       /* Restrained Porcelain Mineral Code Palette */
       --code-bg: #f6f8fa;
@@ -49,7 +45,7 @@
       --tok-fn: #266064;
       --tok-str: #2d6a4f;
       --tok-num: #8c5a22;
-      --tok-com: #7c8797;
+      --tok-com: #596577;
     }
     html[data-theme="night"] {
       --c-ours-1: #466c96;
@@ -65,7 +61,7 @@
       --hm-base-mid: #252b36;
       --hm-base-lo: #1c212a;
       --hm-base-fg: #c8d0dc;
-      --hm-base-lo-fg: #6d788a;
+      --hm-base-lo-fg: #a2b0c3;
 
       --code-bg: #151920;
       --code-ln: rgba(151, 162, 179, 0.36);
@@ -73,14 +69,8 @@
       --tok-fn: #7dc0c2;
       --tok-str: #7ec2a0;
       --tok-num: #dfb17b;
-      --tok-com: #6d798c;
+      --tok-com: #a2b0c3;
     }
-    .p-brand { font-size: var(--t-body); }
-    .folio-nav a { font-size: var(--t-ui); }
-    .folio-nav .nav-num,
-    .lang-switch button,
-    .m-seal,
-    .p-kicker,
     .p-seg button,
     .p-readout span,
     .p-chart-sub,
@@ -94,60 +84,84 @@
     .p-codebox pre,
     table.monograph-table,
     .p-footer { font-size: var(--t-ui); }
-    .p-sec-head { max-width: none; margin-bottom: 20px; }
-    .p-sec-head h2 { font-size: var(--t-h2); margin: 4px 0 6px; }
-    .p-sec-head p { font-size: var(--t-body); color: var(--m-muted); max-width: 820px; }
-    .p-chart-title,
-    .p-readout b { font-size: var(--t-h3); }
-    .p-claim-val { font-size: var(--t-h2); }
+    .p-sec-head { max-width: 1000px; margin-bottom: 26px; }
+    .p-sec-head h2 { text-wrap: balance; }
+    .p-sec-head p:not(.p-kicker) { color: var(--body); max-width: 820px; }
+    .p-sec-head .p-kicker { color: var(--accent); }
+    [data-blog-lang="zh"] .p-sec-head h2 { font: 560 clamp(25px, 2.6vw, 38px)/1.4 var(--sans); }
+    .p-chart-title, .p-readout b { font-size: var(--t-h3); }
+    .p-claim-val { font-size: clamp(1.4rem, 2.2vw, 1.9rem); }
 
-    .p-hero {
-      padding: 32px 0 28px;
+    .p-hero { padding-top: clamp(30px, 3.8vw, 64px); }
+    .ds-opening {
+      display: grid;
+      grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr);
+      gap: 24px;
+      align-items: center;
+      margin-bottom: 26px;
     }
-    .ds-title {
-      max-width: none;
-      margin-bottom: 14px;
+    .ds-heading .p-kicker {
+      font-weight: 500;
+      text-transform: none;
+      letter-spacing: .03em;
+      margin-bottom: 26px;
     }
+    .ds-heading .p-kicker a { white-space: nowrap; }
+    .ds-title { margin-bottom: 22px; }
     .ds-title-main {
       display: block;
-      font-size: var(--t-display);
-      line-height: 1.12;
-      letter-spacing: -0.022em;
-      color: var(--m-fg);
+      font-size: clamp(56px, 7.05vw, 100px);
+      line-height: .98;
+      letter-spacing: -.045em;
     }
+    .ds-title-main em { display: block; }
     .ds-title-sub {
       display: block;
-      margin-top: 6px;
-      font-family: var(--m-font-display);
-      font-size: var(--t-h3);
+      margin-top: 14px;
+      max-width: 35ch;
+      font: 450 clamp(18px, 1.65vw, 24px)/1.38 var(--sans);
+      letter-spacing: -.018em;
+      color: var(--body);
+      text-wrap: balance;
+    }
+    .ds-title-sub[data-lang="zh"] { line-height: 1.55; letter-spacing: 0; }
+    .ds-plate {
+      display: grid;
+      justify-items: center;
+      align-content: center;
+      color: var(--accent);
+      font-size: 14px;
       font-weight: 500;
-      line-height: 1.32;
-      letter-spacing: -0.01em;
-      color: var(--m-fg-2);
+      gap: 15px;
     }
+    .ds-plate canvas[hidden] { display: none; }
+    .ds-plate canvas {
+      width: 100%;
+      aspect-ratio: 1.29;
+      height: auto;
+    }
+    .ds-plate i { font: italic 19px/1.3 var(--display); }
+    .ds-plate small { font: 12px/1.6 var(--mono); margin-right: 8px; }
     .p-authors {
-      font-size: var(--t-ui);
-      gap: 2px 12px;
-      line-height: 1.45;
-      margin-bottom: 3px;
+      font-size: clamp(14px, 1.07vw, 16px);
+      gap: 3px 14px;
+      line-height: 1.5;
+      margin-bottom: 9px;
     }
-    .p-authors sup {
-      margin-left: 1.5px;
-    }
+    .p-authors sup, .p-affils sup { color: var(--accent); }
+    .p-authors sup { margin-left: 1px; }
     .p-affils {
-      font-size: var(--t-micro);
-      gap: 1px 12px;
-      line-height: 1.45;
-      margin-bottom: 15px;
+      font-size: 13px;
+      gap: 2px 15px;
+      line-height: 1.55;
+      margin: 0;
     }
-    .p-affils sup {
-      margin-right: 2px;
-      font-weight: 600;
-      color: var(--m-accent);
-      opacity: 0.85;
-    }
+    .p-affils sup { margin-right: 2px; }
     .p-actions {
-      margin-bottom: 18px;
+      padding: 14px 0;
+      margin-bottom: 24px;
+      border-block: 1px solid var(--rule);
+      gap: 6px clamp(14px, 2.5vw, 36px);
       --ico-arxiv-red: #b31b1b;
       --ico-arxiv-gray: #7c7469;
       --ico-gh: #181717;
@@ -161,25 +175,14 @@
       --ico-apple-top: #ffffff;
       --ico-apple-bot: #aeb6c2;
     }
-    .p-btn.ds-btn-arxiv {
-      background-color: var(--m-surface);
-      border-color: rgba(179, 27, 27, 0.36);
-      color: var(--m-fg);
+    .p-actions .p-btn {
+      border: 0;
+      padding: 5px 0;
+      color: var(--accent);
+      background: none;
+      font: 550 15px/1.5 var(--sans);
     }
-    .p-btn.ds-btn-arxiv:hover {
-      background-color: rgba(179, 27, 27, 0.06);
-      border-color: #b31b1b;
-      color: #b31b1b;
-    }
-    html[data-theme="night"] .p-btn.ds-btn-arxiv {
-      border-color: rgba(227, 82, 99, 0.44);
-      color: var(--m-fg);
-    }
-    html[data-theme="night"] .p-btn.ds-btn-arxiv:hover {
-      background-color: rgba(227, 82, 99, 0.12);
-      border-color: #e35263;
-      color: #f48a96;
-    }
+    .p-actions .p-btn:hover { text-decoration: underline !important; text-underline-offset: 4px; }
     .p-btn-ico {
       width: 16px;
       height: 16px;
@@ -229,8 +232,41 @@
       to { opacity: 1; transform: translateY(0); }
     }
     .ds-hero-stage {
-      margin-top: 0;
-      padding: 14px 18px 12px;
+      background: transparent;
+      border: 0;
+      padding: 4px 0 0;
+    }
+    .ds-scroll-plot { overflow-x: auto; padding-block: 5px; }
+    #page-svg { min-width: 760px; }
+    @media (max-width: 620px) {
+      .ds-scroll-plot .p-chart-svg:not(#page-svg) { min-width: 540px; }
+    }
+    @media (max-width: 550px) {
+      .folio-nav { justify-content: space-between; gap: 8px; }
+      .folio-nav [data-short] { font-size: 0; }
+      .folio-nav [data-short]::after { content: attr(data-short); font-size: 13px; }
+      .ds-heading .p-kicker a { display: block; margin-bottom: 6px; }
+      .ds-heading .p-kicker .separator { display: none; }
+    }
+    .ds-hero-bar .p-codebox-label {
+      color: var(--ink);
+      font: 480 clamp(24px, 2.4vw, 34px)/1.16 var(--display);
+      letter-spacing: -.02em;
+      text-transform: none;
+    }
+    .ds-hero-bar [data-lang="zh"] { font-family: var(--sans); }
+    .ds-hero-bar .p-codebox-label [data-lang="zh"] { font-size: .8em; }
+    @media (max-width: 800px) {
+      .ds-opening { grid-template-columns: 1fr; }
+      .ds-title-main { font-size: clamp(45px, 12vw, 80px); }
+      .ds-title-sub { max-width: 38ch; }
+      .ds-plate { width: min(100%, 370px); margin-inline: auto; gap: 10px; }
+      .p-actions { gap: 6px 22px; }
+      .ds-heading .p-kicker { font-size: 11px; margin-bottom: 20px; }
+      .p-actions .p-btn { font-size: 14px; }
+      .ds-legend-pills { gap: 6px 12px; }
+      .ds-hero-bar { margin-bottom: 12px; }
+      .p-sec-head h2 { font-size: 32px; }
     }
     .ds-hero-bar {
       display: flex;
@@ -274,7 +310,7 @@
       color: var(--m-muted);
     }
     .ds-formula-legend math {
-      font-size: var(--t-body);
+      font-size: 1rem;
       color: var(--m-fg);
     }
     .ds-formula-pill {
@@ -315,7 +351,6 @@
       background-color: var(--m-accent-soft);
       color: var(--m-accent);
       cursor: pointer;
-      box-shadow: var(--m-shadow);
       transition: transform 160ms var(--m-spring), background-color 150ms ease, color 150ms ease, border-color 150ms ease;
     }
     .ds-play-btn:hover {
@@ -421,6 +456,7 @@
       align-items: center;
       margin-top: 6px;
     }
+    .ds-split-body > * { min-width: 0; }
     .ds-split-body .table-wrap {
       margin-top: 0;
     }
@@ -497,7 +533,7 @@
     .tok-num { color: var(--tok-num); }
     .tok-com { color: var(--tok-com); font-style: italic; }
     @media (max-width: 920px) {
-      .ds-split-body { grid-template-columns: 1fr; }
+      .ds-split-body { grid-template-columns: minmax(0, 1fr); }
       .ds-claims-row { grid-template-columns: 1fr; }
     }
     .ds-video-slot {
@@ -515,22 +551,22 @@
   <!-- 1. Sticky Folio Masthead -->
   <header class="p-masthead">
     <div class="p-wrap p-masthead-inner">
-      <a class="p-brand" href="https://papers.guo-ping.com/">
-        <span class="m-seal">PG</span>
-        <span>Delta-Softmax</span>
+      <a class="p-brand" href="https://guo-ping.com/">
+        <span class="p-symbol" aria-hidden="true"></span>
+        <span>Ping Guo</span>
       </a>
       <nav class="folio-nav" aria-label="Sections">
         <div class="folio-ink" aria-hidden="true"></div>
-        <a href="#spherical-cap" class="active"><span class="nav-num">01</span><span data-lang="en">Selective Erasure</span><span data-lang="zh">选择性擦除</span></a>
-        <a href="#paged-eviction"><span class="nav-num">02</span><span data-lang="en">Train &harr; Infer</span><span data-lang="zh">训练–推理等价</span></a>
-        <a href="#qwen35-9b"><span class="nav-num">03</span><span data-lang="en">Qwen3.5-9B</span><span data-lang="zh">Qwen3.5-9B</span></a>
-        <a href="#pretraining"><span class="nav-num">04</span><span data-lang="en">Pretraining</span><span data-lang="zh">预训练与外推</span></a>
-        <a href="#quickstart"><span class="nav-num">05</span><span data-lang="en">Quickstart</span><span data-lang="zh">快速上手</span></a>
+        <a href="#spherical-cap" class="active"><span data-lang="en" data-short="Erasure">Selective Erasure</span><span data-lang="zh" data-short="擦除">选择性擦除</span></a>
+        <a href="#paged-eviction"><span data-lang="en" data-short="Eviction">Train &harr; Infer</span><span data-lang="zh" data-short="淘汰">训练–推理等价</span></a>
+        <a href="#qwen35-9b"><span data-lang="en" data-short="9B">Qwen3.5-9B</span><span data-lang="zh" data-short="9B">Qwen3.5-9B</span></a>
+        <a href="#pretraining"><span data-lang="en" data-short="Training">Pretraining</span><span data-lang="zh" data-short="训练">预训练与外推</span></a>
+        <a href="#quickstart"><span data-lang="en" data-short="Run">Quickstart</span><span data-lang="zh" data-short="上手">快速上手</span></a>
       </nav>
       <div class="p-controls">
         <div class="lang-switch" role="group" aria-label="Language">
           <button type="button" data-set-lang="en" class="active">EN</button>
-          <button type="button" data-set-lang="zh">中文</button>
+          <button type="button" data-set-lang="zh" lang="zh">中文</button>
         </div>
         <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle theme">☾</button>
       </div>
@@ -538,41 +574,52 @@
   </header>
 
   <main>
-    <!-- 2. Hero + 4-KPI Strip + Above-the-Fold Intuition Animation -->
+    <!-- 2. Paper and interactive frontispiece -->
     <section class="p-hero">
       <div class="p-wrap m-reveal">
-        <p class="p-kicker">
-          <span data-lang="en">Erasable Full Attention &middot; Constant-Memory Scaling</span>
-          <span data-lang="zh">可擦除全注意力 &middot; 0.0 B/tok 恒定内存扩展</span>
-        </p>
-        <h1 class="p-title ds-title">
-          <span class="ds-title-main">Delta-Softmax Attention</span>
-          <span class="ds-title-sub" data-lang="en">Unbounded Recall with Key-Selective Erasure and Constant-Memory Scaling</span>
-          <span class="ds-title-sub" data-lang="zh">兼具无界精确召回、键选择性擦除与恒定内存扩展的注意力机制</span>
-        </h1>
+        <div class="ds-opening">
+          <div class="ds-heading">
+            <p class="p-kicker">
+              <a href="https://papers.guo-ping.com/"><span data-lang="en">← Project Pages</span><span data-lang="zh">← 论文书架</span></a>
+              <span class="separator">&nbsp;/&nbsp;</span>
+              <span data-lang="en">Erasable Full Attention &middot; Constant-Memory Scaling</span>
+              <span data-lang="zh">可擦除全注意力 &middot; 0.0 B/tok 恒定内存扩展</span>
+            </p>
+            <h1 class="p-title ds-title">
+              <span class="ds-title-main">Delta-Softmax <em>Attention</em></span>
+              <span class="ds-title-sub" data-lang="en">Unbounded Recall with Key-Selective Erasure and Constant-Memory Scaling</span>
+              <span class="ds-title-sub" data-lang="zh">兼具无界精确召回、键选择性擦除与恒定内存扩展的注意力机制</span>
+            </h1>
 
-        <ul class="p-authors">
-          <li><a class="me" href="https://guo-ping.com/">Ping Guo</a><sup>1</sup></li>
-          <li>Tiantian Zhang<sup>1</sup></li>
-          <li>Rui Zhang<sup>2</sup></li>
-          <li>Xiaotian Song<sup>3</sup></li>
-          <li>Xi Lin<sup>4,&dagger;</sup></li>
-          <li>Mingxuan Yuan<sup>5</sup></li>
-        </ul>
-        <p class="p-affils" data-lang="en">
-          <span><sup>1</sup>Hong Kong Metropolitan University</span>
-          <span><sup>2</sup>City University of Hong Kong</span>
-          <span><sup>3</sup>Sichuan University</span>
-          <span><sup>4</sup>Xi'an Jiaotong University (<sup>&dagger;</sup>Corresponding)</span>
-          <span><sup>5</sup>Hong Kong Research Center, Huawei Technologies Ltd</span>
-        </p>
-        <p class="p-affils" data-lang="zh">
-          <span><sup>1</sup>香港都会大学</span>
-          <span><sup>2</sup>香港城市大学</span>
-          <span><sup>3</sup>四川大学</span>
-          <span><sup>4</sup>西安交通大学（<sup>&dagger;</sup>通讯作者）</span>
-          <span><sup>5</sup>华为香港研究所</span>
-        </p>
+            <ul class="p-authors">
+              <li><a class="me" href="https://guo-ping.com/">Ping Guo</a><sup>1</sup></li>
+              <li>Tiantian Zhang<sup>1</sup></li>
+              <li>Rui Zhang<sup>2</sup></li>
+              <li>Xiaotian Song<sup>3</sup></li>
+              <li>Xi Lin<sup>4,&dagger;</sup></li>
+              <li>Mingxuan Yuan<sup>5</sup></li>
+            </ul>
+            <p class="p-affils" data-lang="en">
+              <span><sup>1</sup>Hong Kong Metropolitan University</span>
+              <span><sup>2</sup>City University of Hong Kong</span>
+              <span><sup>3</sup>Sichuan University</span>
+              <span><sup>4</sup>Xi'an Jiaotong University (<sup>&dagger;</sup>Corresponding)</span>
+              <span><sup>5</sup>Hong Kong Research Center, Huawei Technologies Ltd</span>
+            </p>
+            <p class="p-affils" data-lang="zh">
+              <span><sup>1</sup>香港都会大学</span>
+              <span><sup>2</sup>香港城市大学</span>
+              <span><sup>3</sup>四川大学</span>
+              <span><sup>4</sup>西安交通大学（<sup>&dagger;</sup>通讯作者）</span>
+              <span><sup>5</sup>华为香港研究所</span>
+            </p>
+          </div>
+          <a class="ds-plate" href="#spherical-cap">
+            <canvas id="cap-plate" width="480" height="372" aria-hidden="true" hidden></canvas>
+            <span><small>Fig. 01</small>
+              <i data-lang="en">Key-selective erasure</i><span data-lang="zh">键选择性擦除</span> ↓</span>
+          </a>
+        </div>
 
         <div class="p-actions">
           <a class="p-btn ds-btn-arxiv" href="https://arxiv.org/abs/2612.20844" target="_blank" rel="noopener">
@@ -632,13 +679,13 @@
         <div class="p-card ds-hero-stage">
           <div class="ds-hero-bar">
             <span class="p-codebox-label">
-              <span data-lang="en">3 MEMORY PARADIGMS AT A GLANCE</span>
-              <span data-lang="zh">三种注意力内存机制一眼对比</span>
+              <span data-lang="en">Three ways to manage memory</span>
+              <span data-lang="zh">三种注意力内存机制</span>
             </span>
             <div class="ds-legend-pills">
               <span><i class="ds-dot-fact"></i><span data-lang="en"><strong>&#9733;</strong> Persistent Fact (must keep)</span><span data-lang="zh"><strong>&#9733;</strong> 关键事实（必须保留）</span></span>
               <span><i class="ds-dot-draft"></i><span data-lang="en">Draft Page (safe to drop)</span><span data-lang="zh">临时草稿（用完即弃）</span></span>
-              <button type="button" class="ds-play-btn" id="hero-anim-toggle">&#10074;&#10074; Pause</button>
+              <button type="button" class="ds-play-btn" id="hero-anim-toggle">&#9654; Play</button>
             </div>
           </div>
           <svg id="hero-intuition-svg" class="p-chart-svg" viewBox="0 0 980 172" role="img" aria-label="Visual comparison of Full Attention, Age Decay, and Delta-Softmax"></svg>
@@ -675,34 +722,34 @@
 
         <div class="p-stage">
           <div class="p-card">
-            <svg id="cap-svg" class="p-chart-svg" viewBox="0 0 620 315" role="img" aria-label="Interactive spherical-cap erasure simulator"></svg>
+            <svg id="cap-svg" class="p-chart-svg" viewBox="0 0 620 315" tabindex="0" role="slider" aria-label="Erase query direction" aria-valuemin="0" aria-valuemax="359"></svg>
           </div>
 
           <div class="p-card" style="display:flex;flex-direction:column">
             <div class="ds-formula" id="cap-formula"></div>
 
             <div class="p-range" id="cap-kappa-row">
-              <div class="p-range-head">
+              <div class="p-range-head" id="cap-kappa-in-label">
                 <span><span data-lang="en">Cosine Threshold <i>&kappa;</i></span><span data-lang="zh">余弦阈值 <i>&kappa;</i></span></span>
                 <b class="num" id="cap-kappa-val">0.58</b>
               </div>
-              <input id="cap-kappa-in" type="range" min="0.15" max="0.85" step="0.01" value="0.58">
+              <input aria-labelledby="cap-kappa-in-label" id="cap-kappa-in" type="range" min="0.15" max="0.85" step="0.01" value="0.58">
             </div>
 
             <div class="p-range" id="cap-beta-row">
-              <div class="p-range-head">
+              <div class="p-range-head" id="cap-beta-in-label">
                 <span><span data-lang="en">Erase Rate <i>&beta;</i><sub>&tau;</sub></span><span data-lang="zh">擦除强度 <i>&beta;</i><sub>&tau;</sub></span></span>
                 <b class="num" id="cap-beta-val">6.0</b>
               </div>
-              <input id="cap-beta-in" type="range" min="0.5" max="8.0" step="0.1" value="6.0">
+              <input aria-labelledby="cap-beta-in-label" id="cap-beta-in" type="range" min="0.5" max="8.0" step="0.1" value="6.0">
             </div>
 
             <div class="p-range" id="cap-gamma-row">
-              <div class="p-range-head">
+              <div class="p-range-head" id="cap-gamma-in-label">
                 <span><span data-lang="en">Write Gate <i>&gamma;</i><sub>p</sub></span><span data-lang="zh">写入易擦门 <i>&gamma;</i><sub>p</sub></span></span>
                 <b class="num" id="cap-gamma-val">0.90</b>
               </div>
-              <input id="cap-gamma-in" type="range" min="0.00" max="1.00" step="0.02" value="0.90">
+              <input aria-labelledby="cap-gamma-in-label" id="cap-gamma-in" type="range" min="0.00" max="1.00" step="0.02" value="0.90">
             </div>
 
             <div class="p-readouts">
@@ -757,20 +804,22 @@
         <div class="p-card">
           <div class="ds-s2-top">
             <div class="p-range ds-s2-slider">
-              <div class="p-range-head">
+              <div class="p-range-head" id="pg-mass-in-label">
                 <span>
                   <span data-lang="en">Old Draft Survival Weight <i>e</i><sup>&ell;<sub>draft</sub></sup></span>
                   <span data-lang="zh">拖动调节：旧草稿存活权重 <i>e</i><sup>&ell;<sub>draft</sub></sup></span>
                 </span>
                 <b class="num" id="pg-mass-val">0.002</b>
               </div>
-              <input id="pg-mass-in" type="range" min="0.002" max="0.500" step="0.002" value="0.002">
+              <input aria-labelledby="pg-mass-in-label" id="pg-mass-in" type="range" min="0.002" max="0.500" step="0.002" value="0.002">
             </div>
 
             <div class="ds-s2-eq" id="pg-eq-box"></div>
           </div>
 
-          <svg id="page-svg" class="p-chart-svg" viewBox="0 0 920 228" role="img" aria-label="Two-step visual explanation of Soft-to-Hard equivalence"></svg>
+          <div class="ds-scroll-plot" tabindex="0" role="region" aria-label="Training and inference">
+            <svg id="page-svg" class="p-chart-svg" viewBox="0 0 920 228" role="img" aria-label="Two-step visual explanation of Soft-to-Hard equivalence"></svg>
+          </div>
         </div>
       </div>
     </section>
@@ -807,7 +856,7 @@
         <div id="chart-9b-bench"></div>
 
         <div class="ds-claims-row">
-          <div class="p-card p-claim crosshair">
+          <div class="p-card p-claim">
             <div class="p-claim-val">54.87% &gt; 53.28%</div>
             <p data-lang="en">Beats full KV on LongBench v2 in a 2 GB pool.</p>
             <p data-lang="zh">2 GB 恒定池在 LongBench v2 反超全显存基座。</p>
@@ -858,7 +907,7 @@
         <div id="chart-pretrain"></div>
 
         <div class="ds-claims-row">
-          <div class="p-card p-claim crosshair">
+          <div class="p-card p-claim">
             <div class="p-claim-val">12.45 PPL &middot; 11.9% KV</div>
             <p data-lang="en">3:1 hybrid beats Gated DeltaNet at 11.9% KV.</p>
             <p data-lang="zh">3:1 混合仅用 11.9% KV 击败 Gated DeltaNet。</p>
@@ -986,7 +1035,8 @@ python scripts/demo_qwen35_9b_deltasoftmax.py \
     </div>
   </footer>
 
-  <script src="./kit/paper.js"></script>
-  <script src="./delta-softmax.js"></script>
+  <script src="./kit/paper.js?v=20261217b"></script>
+  <script src="./cap-plate.js?v=20261217b"></script>
+  <script src="./delta-softmax.js?v=20261217b"></script>
 </body>
 </html>
