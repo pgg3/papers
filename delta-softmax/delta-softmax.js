@@ -1126,7 +1126,10 @@
         item.className = "p-legend-item";
         var sw = document.createElement("i");
         sw.className = "p-swatch";
-        if (it.ring) {
+        if (it.ablation) {
+          sw.style.background = "var(--m-warn-soft)";
+          sw.style.border = "1.5px dashed var(--m-warn)";
+        } else if (it.ring) {
           sw.style.background = "var(--m-surface)";
           sw.style.border = "2px solid " + it.color;
           sw.style.borderRadius = "999px";
@@ -1185,6 +1188,8 @@
       .replace("Delta-Softmax (2048 MB)", "DS (2048M)")
       .replace("Delta-Softmax (640 MB Pool)", "DS (640M)")
       .replace("Delta-Softmax (640 MB)", "DS (640M)")
+      .replace("Gated DeltaNet-H (3:1)", "GDN-H 3:1")
+      .replace("Delta-Softmax (κ≡0, Hard)", "DS (κ=0)")
       .replace("Delta-Softmax-H 3:1 (Hard)", "DS-H 3:1")
       .replace("Delta-Softmax-H 3:1 (B=16)", "DS-H 3:1")
       .replace("Delta-Softmax (Hard, B=16)", "DS (Hard)")
@@ -1542,8 +1547,9 @@
     });
     if (!ui) return;
 
-    var W = 680, H = 280;
-    var P = { l: 138, r: 12, t: 38, b: 270 };
+    ui.svg.setAttribute("viewBox", "0 0 680 296");
+    var W = 680, H = 296;
+    var P = { l: 138, r: 12, t: 36, b: 286 };
     var nCols = spec.cols.length, nRows = spec.rows.length;
     var cw = (W - P.l - P.r) / nCols;
     var ch = (P.b - P.t) / nRows;
@@ -1570,45 +1576,55 @@
         var tw = cw - gap, th = ch - gap;
         var kept = r.kept[ci];
 
-        var fillCol, txtCol;
+        var fillCol, txtCol, strokeCol;
         if (r.ours) {
           fillCol = r.isHero ? "var(--hm-ours-hi)" : "var(--hm-ours-mid)";
           txtCol = "var(--hm-ours-fg)";
+          strokeCol = r.isHero ? "var(--c-ours-3)" : "var(--m-border)";
+        } else if (r.ablation) {
+          fillCol = "var(--m-warn-soft)";
+          txtCol = "var(--m-fg)";
+          strokeCol = "var(--m-warn)";
         } else if (acc >= 90) {
           fillCol = "var(--hm-base-hi)";
           txtCol = "var(--hm-base-fg)";
+          strokeCol = "var(--m-border)";
         } else if (acc >= 45) {
           fillCol = "var(--hm-base-mid)";
           txtCol = "var(--hm-base-fg)";
+          strokeCol = "var(--m-border)";
         } else {
           fillCol = "var(--hm-base-lo)";
           txtCol = "var(--hm-base-lo-fg)";
+          strokeCol = "var(--m-border)";
         }
 
         var g = svgEl("g", { style: "cursor:pointer" }, ui.svg);
         svgEl("rect", {
           x: rx, y: ry + gap / 2, width: tw, height: th, rx: 5,
-          fill: fillCol, stroke: r.isHero ? "var(--c-ours-3)" : "var(--m-border)", "stroke-width": r.isHero ? 1.2 : 1
+          fill: fillCol, stroke: strokeCol, "stroke-width": r.isHero ? 1.2 : 1,
+          "stroke-dasharray": r.ablation ? "4 3" : undefined
         }, g);
 
         var hasSub = r.isHero && typeof kept === "number";
         svgEl("text", {
           x: rx + tw / 2, y: ry + gap / 2 + th / 2 + (hasSub ? -2 : 5),
           "text-anchor": "middle", fill: txtCol,
-          "font-size": 14, "font-family": "var(--m-font-mono)", "font-weight": r.ours ? 700 : 600
+          "font-size": 13.5, "font-family": "var(--m-font-mono)", "font-weight": r.ours ? 700 : 600
         }, g, acc.toFixed(1) + "%");
 
         if (hasSub) {
           svgEl("text", {
-            x: rx + tw / 2, y: ry + gap / 2 + th / 2 + 13,
+            x: rx + tw / 2, y: ry + gap / 2 + th / 2 + 12,
             "text-anchor": "middle", fill: txtCol, "fill-opacity": 0.88,
-            "font-size": 11.2, "font-family": "var(--m-font-mono)", "font-weight": 600
+            "font-size": 10.8, "font-family": "var(--m-font-mono)", "font-weight": 600
           }, g, kept.toFixed(1) + "% KV");
         }
 
         g.addEventListener("pointermove", function (ev) {
           var keptStr = typeof kept === "number" ? kept.toFixed(1) + "% pages kept" : "Fixed linear state";
-          ui.showTip(ev, "<b>" + r.label + " · " + spec.cols[ci].label + "</b><br>Recall: <b>" + acc.toFixed(1) + "%</b><br>Memory: <b>" + keptStr + "</b>");
+          var extra = (ci === 2 && r.k256Pair) ? ("<br>Cold / Hot: <b>" + r.k256Pair + "%</b>") : "";
+          ui.showTip(ev, "<b>" + r.label + " · " + spec.cols[ci].label + "</b><br>Recall (3-seed): <b>" + acc.toFixed(1) + "%</b>" + extra + "<br>Memory: <b>" + keptStr + "</b>");
         });
         g.addEventListener("pointerleave", ui.hideTip);
       });
@@ -1620,7 +1636,7 @@
   /* -----------------------------------------------------------------------
      3. §03 Qwen3.5-9B-DeltaSoftmax Empirical Dashboards (Real JSON)
      ----------------------------------------------------------------------- */
-  fetch("./data/exp3_qwen35_9b.json")
+  fetch("./data/exp3_qwen35_9b.json?v=20261221a")
     .then(function (r) { return r.json(); })
     .then(function (d) {
       // 3A. 4K -> 262K Peak State Memory & Decode Speed Line Chart
@@ -1715,7 +1731,7 @@
         } else {
           mountSideBySide("#chart-9b-bench", {
             type: "line",
-            title: "NVIDIA RULER 13-Task Retrieval Across 4K → 128K (%, ↑)",
+            title: "NVIDIA RULER-500 13-Task Retrieval Across 4K → 128K (500/task, %, ↑)",
             unit: "%",
             digits: 1,
             min: 20,
@@ -1754,17 +1770,17 @@
   /* -----------------------------------------------------------------------
      4. §04 345M / 125M Pretraining (2D Pareto) & 8x Overwriting (Heatmap)
      ----------------------------------------------------------------------- */
-  fetch("./data/exp12_pretrain_synth.json")
+  fetch("./data/exp12_pretrain_synth.json?v=20261221a")
     .then(function (r) { return r.json(); })
     .then(function (d) {
       var by345 = function (id) { return d.matched_345m.find(function (r) { return r.id === id; }); };
-      var rTf = by345("tf"), rGdn = by345("gdn"), rSoft = by345("ds_soft"), rHard = by345("ds_hard"), rHyb = by345("hyb_hard");
+      var rTf = by345("tf"), rGdn = by345("gdn"), rGdnH = by345("gdn_h1"), rSoft = by345("ds_soft"), rHard = by345("ds_hard"), rHyb = by345("hyb_hard");
 
       var by125 = function (id) { return d.granularity_125m.find(function (r) { return r.id === id; }); };
-      var gTf = by125("transformer_125M"), gGdn = by125("gated_deltanet_125M");
+      var gTf = by125("transformer_125M"), gGdn = by125("gated_deltanet_125M"), gGdnH = by125("gated_deltanet_h1_125M");
       var gB1 = by125("delta_softmax_125M_b1"), gB16 = by125("delta_softmax_125M"), gHyb = by125("hybrid_125M");
 
-      var pickSyn = ["transformer_pp", "fox", "gated_deltanet", "delta_softmax_soft", "delta_softmax_hard"];
+      var pickSyn = ["transformer_pp", "fox", "gated_deltanet", "delta_softmax_k0", "delta_softmax_soft", "delta_softmax_hard"];
       var rowsSyn = pickSyn.map(function (id) { return d.synthetic.find(function (r) { return r.id === id; }); });
 
       function renderSuitePre(key) {
@@ -1773,6 +1789,7 @@
             legend: [
               { label: "Transformer++", color: "var(--c-base-1)", ring: true },
               { label: "Gated DeltaNet (Linear)", color: "var(--c-base-2)", dashed: true },
+              { label: "GDN-H 3:1", color: "var(--c-base-2)", ring: true },
               { label: "DS (Soft)", color: "var(--c-ours-1)", circle: true },
               { label: "DS (Hard B=16)", color: "var(--c-ours-2)", circle: true },
               { label: "DS-H 3:1 (Hard)", color: "var(--c-ours-3)", circle: true }
@@ -1784,7 +1801,7 @@
               { label: "Wiki↓", lowerBetter: true, digits: 2 },
               { label: "8-Task↑", lowerBetter: false, digits: 1, unit: "%" }
             ],
-            tableRows: [rTf, rGdn, rSoft, rHard, rHyb].map(function (r) {
+            tableRows: [rTf, rGdn, rGdnH, rSoft, rHard, rHyb].map(function (r) {
               return {
                 label: r.label,
                 ours: !!r.ours,
@@ -1802,9 +1819,10 @@
                 arrows: [{ x1: 100, y1: rSoft.fineweb_ppl, x2: rHard.active_kv_pct, y2: rHard.fineweb_ppl, label: "−50.8% KV · Δ=0.00", lx: -12, ly: -15 }],
                 points: [
                   { x: 100, y: rTf.fineweb_ppl, color: "var(--c-base-1)", ours: false, label: rTf.label, shortLabel: "Transformer++", dx: -12, dy: 22, anchor: "end", tip: "KV: 100% · PPL: 13.05" },
+                  { x: rGdnH.active_kv_pct, y: rGdnH.fineweb_ppl, color: "var(--c-base-2)", ours: false, label: rGdnH.label, shortLabel: "GDN-H 3:1 (25%, 12.50)", dx: 12, dy: -15, anchor: "start", tip: "KV: 25.0% · PPL: 12.50 · 8-Task: 44.5%" },
                   { x: 100, y: rSoft.fineweb_ppl, color: "var(--c-ours-1)", ours: true, label: rSoft.label, shortLabel: "DS Soft", dx: 4, dy: -16, anchor: "middle", tip: "KV: 100% · PPL: 13.16" },
                   { x: rHard.active_kv_pct, y: rHard.fineweb_ppl, color: "var(--c-ours-2)", ours: true, label: rHard.label, shortLabel: "DS Hard (49.2%)", dx: 0, dy: 24, anchor: "middle", tip: "KV: 49.2% · PPL: 13.16" },
-                  { x: rHyb.active_kv_pct, y: rHyb.fineweb_ppl, color: "var(--c-ours-3)", ours: true, hero: true, label: rHyb.label, shortLabel: "DS-H 3:1 (11.9%, 12.45)", dx: 16, dy: 5, anchor: "start", tip: "KV: 11.9% · PPL: 12.45 (Best)" }
+                  { x: rHyb.active_kv_pct, y: rHyb.fineweb_ppl, color: "var(--c-ours-3)", ours: true, hero: true, label: rHyb.label, shortLabel: "DS-H 3:1 (11.9%, 12.45)", dx: 12, dy: 24, anchor: "start", tip: "KV: 11.9% · PPL: 12.45 (Best) · 8-Task: 45.6%" }
                 ]
               },
               {
@@ -1817,9 +1835,10 @@
                 arrows: [{ x1: 100, y1: rSoft.pg19_16k_ppl, x2: rHard.active_kv_pct, y2: rHard.pg19_16k_ppl, label: "−3.5 PPL", lx: -16, ly: -15 }],
                 points: [
                   { x: 100, y: rTf.pg19_16k_ppl, color: "var(--c-base-1)", ours: false, label: rTf.label, shortLabel: "Transformer++ (46.6)", dx: -14, dy: 5, anchor: "end", tip: "KV: 100% · PG19 16K: 46.62" },
+                  { x: rGdnH.active_kv_pct, y: rGdnH.pg19_16k_ppl, color: "var(--c-base-2)", ours: false, label: rGdnH.label, shortLabel: "GDN-H 3:1 (21.2)", dx: 12, dy: 2, anchor: "start", tip: "KV: 25.0% · PG19 16K: 21.17" },
                   { x: 100, y: rSoft.pg19_16k_ppl, color: "var(--c-ours-1)", ours: true, label: rSoft.label, shortLabel: "DS Soft (27.2)", dx: 12, dy: -16, anchor: "end", tip: "KV: 100% · PG19 16K: 27.22" },
-                  { x: rHard.active_kv_pct, y: rHard.pg19_16k_ppl, color: "var(--c-ours-2)", ours: true, label: rHard.label, shortLabel: "DS Hard (23.7)", dx: 0, dy: 23, anchor: "middle", tip: "KV: 49.2% · PG19 16K: 23.74" },
-                  { x: rHyb.active_kv_pct, y: rHyb.pg19_16k_ppl, color: "var(--c-ours-3)", ours: true, hero: true, label: rHyb.label, shortLabel: "DS-H 3:1 (22.6)", dx: 0, dy: -18, anchor: "start", tip: "KV: 11.9% · PG19 16K: 22.62" }
+                  { x: rHard.active_kv_pct, y: rHard.pg19_16k_ppl, color: "var(--c-ours-2)", ours: true, label: rHard.label, shortLabel: "DS Hard (23.7)", dx: 0, dy: -16, anchor: "middle", tip: "KV: 49.2% · PG19 16K: 23.74" },
+                  { x: rHyb.active_kv_pct, y: rHyb.pg19_16k_ppl, color: "var(--c-ours-3)", ours: true, hero: true, label: rHyb.label, shortLabel: "DS-H 3:1 (22.6)", dx: -10, dy: -18, anchor: "start", tip: "KV: 11.9% · PG19 16K: 22.62" }
                 ]
               },
               {
@@ -1832,6 +1851,7 @@
                 arrows: [{ x1: 100, y1: rSoft.wikitext_ppl, x2: rHard.active_kv_pct, y2: rHard.wikitext_ppl, label: "−50.8% KV · Δ=0.01", lx: -12, ly: -15 }],
                 points: [
                   { x: 100, y: rTf.wikitext_ppl, color: "var(--c-base-1)", ours: false, label: rTf.label, shortLabel: "Transformer++", dx: -12, dy: -14, anchor: "end", tip: "KV: 100% · WikiText: 31.54" },
+                  { x: rGdnH.active_kv_pct, y: rGdnH.wikitext_ppl, color: "var(--c-base-2)", ours: false, label: rGdnH.label, shortLabel: "GDN-H 3:1 (29.44)", dx: 12, dy: -13, anchor: "start", tip: "KV: 25.0% · WikiText: 29.44" },
                   { x: 100, y: rSoft.wikitext_ppl, color: "var(--c-ours-1)", ours: true, label: rSoft.label, shortLabel: "DS Soft", dx: -12, dy: 24, anchor: "end", tip: "KV: 100% · WikiText: 31.20" },
                   { x: rHard.active_kv_pct, y: rHard.wikitext_ppl, color: "var(--c-ours-2)", ours: true, label: rHard.label, shortLabel: "DS Hard (49.2%)", dx: 0, dy: 24, anchor: "middle", tip: "KV: 49.2% · WikiText: 31.19" },
                   { x: rHyb.active_kv_pct, y: rHyb.wikitext_ppl, color: "var(--c-ours-3)", ours: true, hero: true, label: rHyb.label, shortLabel: "DS-H 3:1 (29.13)", dx: 16, dy: 5, anchor: "start", tip: "KV: 11.9% · WikiText: 29.13 (Best)" }
@@ -1844,6 +1864,7 @@
             legend: [
               { label: "Transformer++", color: "var(--c-base-1)", ring: true },
               { label: "Gated DeltaNet", color: "var(--c-base-2)", ring: true },
+              { label: "GDN-H 3:1", color: "var(--c-base-warn)", ring: true },
               { label: "DS (B=1)", color: "var(--c-ours-1)", circle: true },
               { label: "DS (B=16)", color: "var(--c-ours-2)", circle: true },
               { label: "DS-H 3:1 (B=16)", color: "var(--c-ours-3)", circle: true }
@@ -1854,7 +1875,7 @@
               { label: "VRAM↓", lowerBetter: true, digits: 1, unit: "G" },
               { label: "K tok/s↑", lowerBetter: false, digits: 1 }
             ],
-            tableRows: [gTf, gGdn, gB1, gB16, gHyb].map(function (r) {
+            tableRows: [gTf, gGdn, gGdnH, gB1, gB16, gHyb].map(function (r) {
               return {
                 label: r.label,
                 ours: !!r.ours,
@@ -1871,7 +1892,8 @@
                 arrows: [{ x1: gB1.train_mem_gib, y1: gB1.train_ktps, x2: gB16.train_mem_gib, y2: gB16.train_ktps, label: "−2.54× VRAM · +56% speed", lx: 34, ly: -20 }],
                 points: [
                   { x: gTf.train_mem_gib, y: gTf.train_ktps, color: "var(--c-base-1)", ours: false, label: gTf.label, shortLabel: "Transformer++", dx: 14, dy: 5, anchor: "start", tip: "VRAM: 16.0 GiB · 173.0K tok/s · PPL 19.80" },
-                  { x: gGdn.train_mem_gib, y: gGdn.train_ktps, color: "var(--c-base-2)", ours: false, label: gGdn.label, shortLabel: "Gated DeltaNet", dx: 14, dy: 5, anchor: "start", tip: "VRAM: 16.9 GiB · 144.7K tok/s · PPL 18.57" },
+                  { x: gGdnH.train_mem_gib, y: gGdnH.train_ktps, color: "var(--c-base-warn)", ours: false, label: gGdnH.label, shortLabel: "GDN-H 3:1", dx: -12, dy: 4, anchor: "end", tip: "VRAM: 15.7 GiB · 146.8K tok/s · PPL 18.54 · 25.0% KV" },
+                  { x: gGdn.train_mem_gib, y: gGdn.train_ktps, color: "var(--c-base-2)", ours: false, label: gGdn.label, shortLabel: "Gated DeltaNet", dx: 14, dy: 4, anchor: "start", tip: "VRAM: 16.9 GiB · 144.7K tok/s · PPL 18.57" },
                   { x: gB1.train_mem_gib, y: gB1.train_ktps, color: "var(--c-ours-1)", ours: true, label: gB1.label, shortLabel: "DS (B=1, 44G)", dx: -8, dy: -16, anchor: "end", tip: "VRAM: 44.0 GiB · 51.8K tok/s · PPL 19.77" },
                   { x: gB16.train_mem_gib, y: gB16.train_ktps, color: "var(--c-ours-2)", ours: true, label: gB16.label, shortLabel: "DS (B=16, 17.3G)", dx: -6, dy: 24, anchor: "start", tip: "VRAM: 17.3 GiB · 80.9K tok/s · 46.7% KV" },
                   { x: gHyb.train_mem_gib, y: gHyb.train_ktps, color: "var(--c-ours-3)", ours: true, hero: true, label: gHyb.label, shortLabel: "DS-H 3:1 (PPL 18.51)", dx: 16, dy: 5, anchor: "start", tip: "VRAM: 17.0 GiB · 123.4K tok/s · PPL 18.51 · 10.5% KV" }
@@ -1888,18 +1910,21 @@
           ];
           var kvCell = function (v) { return v === null ? "Linear" : v; };
           mountHeatmap("#chart-pretrain", {
-            title: "Zero-Shot Super-Rank Extrapolation Heatmap (Recall % & Retained KV)",
+            title: "Zero-Shot 8× Super-Rank Extrapolation (3-Seed Mean: Recall % & KV)",
             legend: [
-              { label: "Collapsed / Baseline", color: "var(--hm-base-hi)" },
-              { label: "Delta-Softmax (Soft)", color: "var(--hm-ours-mid)" },
-              { label: "Delta-Softmax (Hard Evict)", color: "var(--hm-ours-hi)" }
+              { label: "Baseline", color: "var(--hm-base-hi)" },
+              { label: "Ablation (κ≡0)", color: "var(--m-warn)", ablation: true },
+              { label: "DS (Soft)", color: "var(--hm-ours-mid)" },
+              { label: "DS (Hard Evict)", color: "var(--hm-ours-hi)" }
             ],
             cols: synCols,
             rows: rowsSyn.map(function (r) {
               return {
                 label: r.label,
                 ours: !!r.ours,
+                ablation: !!r.ablation,
                 isHero: r.id === "delta_softmax_hard",
+                k256Pair: r.k256_8x_pair,
                 recall: [r.k32_8x_acc, r.k256_4x_acc, r.k256_8x_avg, r.scratch_4x_acc],
                 kept: [r.k32_8x_kept_pct, r.k256_4x_kept_pct, r.k256_8x_kept_pct, r.scratch_4x_kept_pct]
               };

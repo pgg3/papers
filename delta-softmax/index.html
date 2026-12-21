@@ -860,7 +860,7 @@
           <div class="p-seg" id="bench-9b-seg" role="group" aria-label="9B benchmark suite">
             <button type="button" class="active" data-suite="longbench" aria-pressed="true">LongBench v2 (503 Qs)</button>
             <button type="button" data-suite="evalscope" aria-pressed="false">EvalScope 5-Task</button>
-            <button type="button" data-suite="ruler" aria-pressed="false">RULER (4K&ndash;128K)</button>
+            <button type="button" data-suite="ruler" aria-pressed="false">RULER-500 (4K&ndash;128K)</button>
           </div>
           <span class="m-seal">EvalScope 1.15.1 &middot; BF16</span>
         </div>
@@ -875,9 +875,9 @@
           </div>
 
           <div class="p-card p-claim">
-            <div class="p-claim-val">68.49% vs. 27.90%</div>
-            <p data-lang="en">2.45&times; StreamingLLM on 128K RULER at 640 MB.</p>
-            <p data-lang="zh">同为 640 MB 池，128K RULER 达滑窗 2.45 倍。</p>
+            <div class="p-claim-val">68.34% vs. 28.25%</div>
+            <p data-lang="en">2.42&times; StreamingLLM on 128K RULER-500 at 640 MB.</p>
+            <p data-lang="zh">同为 640 MB 池，128K RULER-500 达滑窗 2.42 倍。</p>
           </div>
 
           <div class="p-card p-claim">
@@ -898,8 +898,8 @@
             <span data-lang="zh">&sect;04 &middot; 原生预训练与 8&times; 超秩外推</span>
           </p>
           <h2>
-            <span data-lang="en">Best 345M perplexity at 11.9% KV; 100% super-rank recall.</span>
-            <span data-lang="zh">345M 仅用 11.9% KV 夺得最优 PPL；8&times; 超秩覆写 100% 召回。</span>
+            <span data-lang="en">Best 345M perplexity at 11.9% KV; 97.0% super-rank recall.</span>
+            <span data-lang="zh">345M 仅用 11.9% KV 夺得最优 PPL；8&times; 超秩覆写 97.0% 召回。</span>
           </h2>
           <p>
             <span data-lang="en">Matched-backbone pretraining (125M / 345M) and 8&times; zero-shot extrapolation.</span>
@@ -921,8 +921,8 @@
         <div class="ds-claims-row">
           <div class="p-card p-claim">
             <div class="p-claim-val">12.45 PPL &middot; 11.9% KV</div>
-            <p data-lang="en">3:1 hybrid beats Gated DeltaNet at 11.9% KV.</p>
-            <p data-lang="zh">3:1 混合仅用 11.9% KV 击败 Gated DeltaNet。</p>
+            <p data-lang="en">Beats Gated DeltaNet &amp; 3:1 hybrid at half the KV.</p>
+            <p data-lang="zh">仅用 11.9% KV 击败 Gated DeltaNet 与 3:1 混合基线。</p>
           </div>
 
           <div class="p-card p-claim">
@@ -932,9 +932,9 @@
           </div>
 
           <div class="p-card p-claim">
-            <div class="p-claim-val">100% @ 8&times;</div>
-            <p data-lang="en">Beats linear rank ceiling at just 2.1% KV.</p>
-            <p data-lang="zh">删掉 97.9% 旧页，超线性秩 8&times; 仍 100% 召回。</p>
+            <div class="p-claim-val">97.0% @ 8&times;</div>
+            <p data-lang="en">3-seed mean beats Gated DeltaNet (43.6%) at 25.0% KV.</p>
+            <p data-lang="zh">3 种子均值：仅留 25.0% 旧页，超秩 8&times; 遥遥领先线性基线。</p>
           </div>
         </div>
       </div>
@@ -1018,7 +1018,7 @@ out_ids, stats = model.prefill_and_generate_stream(
 print(tok.decode(out_ids[0], skip_special_tokens=False), "\nTelemetry:", stats)</code></pre>
 
           <pre data-pane="mlx" data-code-lang="bash" hidden><code># 4.82 GiB 4-bit weights + FP32 spherical-cap gates + bounded 0.0 B/tok Metal paged pool (6.51 GB short-prompt peak on 16 GB+ Mac)
-# Install mlx-lm with qwen3_5_delta_softmax support (upstream PR branch until merged into PyPI mlx-lm):
+# Install mlx-lm with qwen3_5_delta_softmax support (public fork):
 pip install "git+https://github.com/pgg3/mlx-lm.git@feat/delta-softmax-qwen35"
 
 mlx_lm.generate \
@@ -1049,6 +1049,6 @@ python scripts/demo_qwen35_9b_deltasoftmax.py \
 
   <script src="./kit/paper.js?v=20261217b"></script>
   <script src="./cap-plate.js?v=20261217b"></script>
-  <script src="./delta-softmax.js?v=20261217b"></script>
+  <script src="./delta-softmax.js?v=20261221a"></script>
 </body>
 </html>
