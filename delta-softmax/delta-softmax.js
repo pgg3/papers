@@ -1641,7 +1641,7 @@
     .then(function (d) {
       // 3A. 4K -> 262K Peak State Memory & Decode Speed Line Chart
       var colorMap = {
-        full: "var(--c-base-warn)",
+        full: "var(--c-base-1)",
         unlim: "var(--c-ours-1)",
         cap2048: "var(--c-ours-2)",
         cap640: "var(--c-ours-3)"
@@ -1789,7 +1789,7 @@
             legend: [
               { label: "Transformer++", color: "var(--c-base-1)", ring: true },
               { label: "Gated DeltaNet (Linear)", color: "var(--c-base-2)", dashed: true },
-              { label: "GDN-H 3:1", color: "var(--c-base-2)", ring: true },
+              { label: "GDN-H 3:1", color: "var(--c-base-3)", ring: true },
               { label: "DS (Soft)", color: "var(--c-ours-1)", circle: true },
               { label: "DS (Hard B=16)", color: "var(--c-ours-2)", circle: true },
               { label: "DS-H 3:1 (Hard)", color: "var(--c-ours-3)", circle: true }
@@ -1819,7 +1819,7 @@
                 arrows: [{ x1: 100, y1: rSoft.fineweb_ppl, x2: rHard.active_kv_pct, y2: rHard.fineweb_ppl, label: "−50.8% KV · Δ=0.00", lx: -12, ly: -15 }],
                 points: [
                   { x: 100, y: rTf.fineweb_ppl, color: "var(--c-base-1)", ours: false, label: rTf.label, shortLabel: "Transformer++", dx: -12, dy: 22, anchor: "end", tip: "KV: 100% · PPL: 13.05" },
-                  { x: rGdnH.active_kv_pct, y: rGdnH.fineweb_ppl, color: "var(--c-base-2)", ours: false, label: rGdnH.label, shortLabel: "GDN-H 3:1 (25%, 12.50)", dx: 12, dy: -15, anchor: "start", tip: "KV: 25.0% · PPL: 12.50 · 8-Task: 44.5%" },
+                  { x: rGdnH.active_kv_pct, y: rGdnH.fineweb_ppl, color: "var(--c-base-3)", ours: false, label: rGdnH.label, shortLabel: "GDN-H 3:1 (25%, 12.50)", dx: 12, dy: -15, anchor: "start", tip: "KV: 25.0% · PPL: 12.50 · 8-Task: 44.5%" },
                   { x: 100, y: rSoft.fineweb_ppl, color: "var(--c-ours-1)", ours: true, label: rSoft.label, shortLabel: "DS Soft", dx: 4, dy: -16, anchor: "middle", tip: "KV: 100% · PPL: 13.16" },
                   { x: rHard.active_kv_pct, y: rHard.fineweb_ppl, color: "var(--c-ours-2)", ours: true, label: rHard.label, shortLabel: "DS Hard (49.2%)", dx: 0, dy: 24, anchor: "middle", tip: "KV: 49.2% · PPL: 13.16" },
                   { x: rHyb.active_kv_pct, y: rHyb.fineweb_ppl, color: "var(--c-ours-3)", ours: true, hero: true, label: rHyb.label, shortLabel: "DS-H 3:1 (11.9%, 12.45)", dx: 12, dy: 24, anchor: "start", tip: "KV: 11.9% · PPL: 12.45 (Best) · 8-Task: 45.6%" }
@@ -1835,7 +1835,7 @@
                 arrows: [{ x1: 100, y1: rSoft.pg19_16k_ppl, x2: rHard.active_kv_pct, y2: rHard.pg19_16k_ppl, label: "−3.5 PPL", lx: -16, ly: -15 }],
                 points: [
                   { x: 100, y: rTf.pg19_16k_ppl, color: "var(--c-base-1)", ours: false, label: rTf.label, shortLabel: "Transformer++ (46.6)", dx: -14, dy: 5, anchor: "end", tip: "KV: 100% · PG19 16K: 46.62" },
-                  { x: rGdnH.active_kv_pct, y: rGdnH.pg19_16k_ppl, color: "var(--c-base-2)", ours: false, label: rGdnH.label, shortLabel: "GDN-H 3:1 (21.2)", dx: 12, dy: 2, anchor: "start", tip: "KV: 25.0% · PG19 16K: 21.17" },
+                  { x: rGdnH.active_kv_pct, y: rGdnH.pg19_16k_ppl, color: "var(--c-base-3)", ours: false, label: rGdnH.label, shortLabel: "GDN-H 3:1 (21.2)", dx: 12, dy: 2, anchor: "start", tip: "KV: 25.0% · PG19 16K: 21.17" },
                   { x: 100, y: rSoft.pg19_16k_ppl, color: "var(--c-ours-1)", ours: true, label: rSoft.label, shortLabel: "DS Soft (27.2)", dx: 12, dy: -16, anchor: "end", tip: "KV: 100% · PG19 16K: 27.22" },
                   { x: rHard.active_kv_pct, y: rHard.pg19_16k_ppl, color: "var(--c-ours-2)", ours: true, label: rHard.label, shortLabel: "DS Hard (23.7)", dx: 0, dy: -16, anchor: "middle", tip: "KV: 49.2% · PG19 16K: 23.74" },
                   { x: rHyb.active_kv_pct, y: rHyb.pg19_16k_ppl, color: "var(--c-ours-3)", ours: true, hero: true, label: rHyb.label, shortLabel: "DS-H 3:1 (22.6)", dx: -10, dy: -18, anchor: "start", tip: "KV: 11.9% · PG19 16K: 22.62" }
@@ -1851,7 +1851,7 @@
                 arrows: [{ x1: 100, y1: rSoft.wikitext_ppl, x2: rHard.active_kv_pct, y2: rHard.wikitext_ppl, label: "−50.8% KV · Δ=0.01", lx: -12, ly: -15 }],
                 points: [
                   { x: 100, y: rTf.wikitext_ppl, color: "var(--c-base-1)", ours: false, label: rTf.label, shortLabel: "Transformer++", dx: -12, dy: -14, anchor: "end", tip: "KV: 100% · WikiText: 31.54" },
-                  { x: rGdnH.active_kv_pct, y: rGdnH.wikitext_ppl, color: "var(--c-base-2)", ours: false, label: rGdnH.label, shortLabel: "GDN-H 3:1 (29.44)", dx: 12, dy: -13, anchor: "start", tip: "KV: 25.0% · WikiText: 29.44" },
+                  { x: rGdnH.active_kv_pct, y: rGdnH.wikitext_ppl, color: "var(--c-base-3)", ours: false, label: rGdnH.label, shortLabel: "GDN-H 3:1 (29.44)", dx: 12, dy: -13, anchor: "start", tip: "KV: 25.0% · WikiText: 29.44" },
                   { x: 100, y: rSoft.wikitext_ppl, color: "var(--c-ours-1)", ours: true, label: rSoft.label, shortLabel: "DS Soft", dx: -12, dy: 24, anchor: "end", tip: "KV: 100% · WikiText: 31.20" },
                   { x: rHard.active_kv_pct, y: rHard.wikitext_ppl, color: "var(--c-ours-2)", ours: true, label: rHard.label, shortLabel: "DS Hard (49.2%)", dx: 0, dy: 24, anchor: "middle", tip: "KV: 49.2% · WikiText: 31.19" },
                   { x: rHyb.active_kv_pct, y: rHyb.wikitext_ppl, color: "var(--c-ours-3)", ours: true, hero: true, label: rHyb.label, shortLabel: "DS-H 3:1 (29.13)", dx: 16, dy: 5, anchor: "start", tip: "KV: 11.9% · WikiText: 29.13 (Best)" }
@@ -1864,7 +1864,7 @@
             legend: [
               { label: "Transformer++", color: "var(--c-base-1)", ring: true },
               { label: "Gated DeltaNet", color: "var(--c-base-2)", ring: true },
-              { label: "GDN-H 3:1", color: "var(--c-base-warn)", ring: true },
+              { label: "GDN-H 3:1", color: "var(--c-base-3)", ring: true },
               { label: "DS (B=1)", color: "var(--c-ours-1)", circle: true },
               { label: "DS (B=16)", color: "var(--c-ours-2)", circle: true },
               { label: "DS-H 3:1 (B=16)", color: "var(--c-ours-3)", circle: true }
@@ -1892,7 +1892,7 @@
                 arrows: [{ x1: gB1.train_mem_gib, y1: gB1.train_ktps, x2: gB16.train_mem_gib, y2: gB16.train_ktps, label: "−2.54× VRAM · +56% speed", lx: 34, ly: -20 }],
                 points: [
                   { x: gTf.train_mem_gib, y: gTf.train_ktps, color: "var(--c-base-1)", ours: false, label: gTf.label, shortLabel: "Transformer++", dx: 14, dy: 5, anchor: "start", tip: "VRAM: 16.0 GiB · 173.0K tok/s · PPL 19.80" },
-                  { x: gGdnH.train_mem_gib, y: gGdnH.train_ktps, color: "var(--c-base-warn)", ours: false, label: gGdnH.label, shortLabel: "GDN-H 3:1", dx: -12, dy: 4, anchor: "end", tip: "VRAM: 15.7 GiB · 146.8K tok/s · PPL 18.54 · 25.0% KV" },
+                  { x: gGdnH.train_mem_gib, y: gGdnH.train_ktps, color: "var(--c-base-3)", ours: false, label: gGdnH.label, shortLabel: "GDN-H 3:1", dx: -12, dy: 4, anchor: "end", tip: "VRAM: 15.7 GiB · 146.8K tok/s · PPL 18.54 · 25.0% KV" },
                   { x: gGdn.train_mem_gib, y: gGdn.train_ktps, color: "var(--c-base-2)", ours: false, label: gGdn.label, shortLabel: "Gated DeltaNet", dx: 14, dy: 4, anchor: "start", tip: "VRAM: 16.9 GiB · 144.7K tok/s · PPL 18.57" },
                   { x: gB1.train_mem_gib, y: gB1.train_ktps, color: "var(--c-ours-1)", ours: true, label: gB1.label, shortLabel: "DS (B=1, 44G)", dx: -8, dy: -16, anchor: "end", tip: "VRAM: 44.0 GiB · 51.8K tok/s · PPL 19.77" },
                   { x: gB16.train_mem_gib, y: gB16.train_ktps, color: "var(--c-ours-2)", ours: true, label: gB16.label, shortLabel: "DS (B=16, 17.3G)", dx: -6, dy: 24, anchor: "start", tip: "VRAM: 17.3 GiB · 80.9K tok/s · 46.7% KV" },
